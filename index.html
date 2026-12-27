@@ -156,64 +156,94 @@
       return false;
     }
 
-    async function checkForAppUpdates(silent = false) {
-      const banner = document.getElementById('updateBanner');
-      const msg = document.getElementById('updateMsg');
-      const action = document.getElementById('updateAction');
-      action.onclick = null;
+async function fetchLatestRelease() {
+  const headers = { Accept: 'application/vnd.github+json' };
+  const latestRes = await fetch(REPO_API, { headers });
 
-      try {
-        const tauriUpdater = window.__TAURI__?.updater;
-        if (tauriUpdater?.check) {
-          const update = await tauriUpdater.check();
-          if (update?.available) {
-            banner.style.display = 'flex';
-            action.style.display = 'inline-block';
-            msg.textContent = `Desktop update v${update.version} ready.`;
-            action.textContent = 'Install & Restart';
-            action.removeAttribute('href');
-            action.onclick = async (e) => {
-              e.preventDefault();
-              msg.textContent = 'Downloading update...';
-              await update.downloadAndInstall();
-              await window.__TAURI__?.process?.relaunch?.();
-            };
-            return;
-          }
-          if (!silent) {
-            banner.style.display = 'flex';
-            msg.textContent = `You are on the latest version (v${APP_VERSION}).`;
-            action.style.display = 'none';
-          }
-          return;
-        }
-      } catch (_) {}
+  if (latestRes.ok) {
+    return latestRes.json();
+  }
 
-      try {
-        const res = await fetch(REPO_API, { headers: { Accept: 'application/vnd.github+json' } });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const rel = await res.json();
-        const latestTag = rel.tag_name || '';
-        if (isNewerVersion(latestTag, APP_VERSION)) {
-          const apkAsset = (rel.assets || []).find(a => /\.apk$/i.test(a.name));
-          banner.style.display = 'flex';
-          action.style.display = 'inline-block';
-          msg.textContent = `Update available: ${latestTag}`;
-          action.textContent = apkAsset ? 'Download APK' : 'Open Release';
-          action.href = apkAsset?.browser_download_url || rel.html_url;
-        } else if (!silent) {
-          banner.style.display = 'flex';
-          msg.textContent = `Up to date (v${APP_VERSION}).`;
-          action.style.display = 'none';
-        }
-      } catch (err) {
-        if (!silent) {
-          banner.style.display = 'flex';
-          msg.textContent = `Update check failed: ${err.message}`;
-          action.style.display = 'none';
-        }
-      }
+  if (latestRes.status === 404) {
+    const listUrl = REPO_API.replace(/\/latest$/, '');
+    const listRes = await fetch(`${listUrl}?per_page=10`, { headers });
+    if (!listRes.ok) {
+      throw new Error(`HTTP ${listRes.status}`);
     }
+    const releases = await listRes.json();
+    const published = Array.isArray(releases)
+      ? releases.find(r => r && !r.draft)
+      : null;
+    if (!published) {
+      throw new Error('No published release found');
+    }
+    return published;
+  }
+
+  if (latestRes.status === 403) {
+    throw new Error('GitHub API rate limit reached (try again later)');
+  }
+
+  throw new Error(`HTTP ${latestRes.status}`);
+}
+
+async function checkForAppUpdates(silent = false) {
+  const banner = document.getElementById('updateBanner');
+  const msg = document.getElementById('updateMsg');
+  const action = document.getElementById('updateAction');
+  action.onclick = null;
+
+  try {
+    const tauriUpdater = window.__TAURI__?.updater;
+    if (tauriUpdater?.check) {
+      const update = await tauriUpdater.check();
+      if (update?.available) {
+        banner.style.display = 'flex';
+        action.style.display = 'inline-block';
+        msg.textContent = `Desktop update v${update.version} ready.`;
+        action.textContent = 'Install & Restart';
+        action.removeAttribute('href');
+        action.onclick = async (e) => {
+          e.preventDefault();
+          msg.textContent = 'Downloading update...';
+          await update.downloadAndInstall();
+          await window.__TAURI__?.process?.relaunch?.();
+        };
+        return;
+      }
+      if (!silent) {
+        banner.style.display = 'flex';
+        msg.textContent = `You are on the latest version (v${APP_VERSION}).`;
+        action.style.display = 'none';
+      }
+      return;
+    }
+  } catch (_) {}
+
+  try {
+    const rel = await fetchLatestRelease();
+    const latestTag = rel.tag_name || '';
+    if (isNewerVersion(latestTag, APP_VERSION)) {
+      const apkAsset = (rel.assets || []).find(a => /\.apk$/i.test(a.name));
+      banner.style.display = 'flex';
+      action.style.display = 'inline-block';
+      msg.textContent = `Update available: ${latestTag}`;
+      action.textContent = apkAsset ? 'Download APK' : 'Open Release';
+      action.href = apkAsset?.browser_download_url || rel.html_url;
+    } else if (!silent) {
+      banner.style.display = 'flex';
+      msg.textContent = `Up to date (v${APP_VERSION}).`;
+      action.style.display = 'none';
+    }
+  } catch (err) {
+    if (!silent) {
+      banner.style.display = 'flex';
+      msg.textContent = `Update check failed: ${err.message}`;
+      action.style.display = 'none';
+    }
+  }
+}
+
 
     async function init() {
       const grid = document.getElementById('grid');

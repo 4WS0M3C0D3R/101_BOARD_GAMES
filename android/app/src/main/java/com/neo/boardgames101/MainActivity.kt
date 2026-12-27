@@ -75,24 +75,28 @@ class MainActivity : AppCompatActivity() {
                     Toast.makeText(this@MainActivity, "Update download failed", Toast.LENGTH_SHORT).show()
                 }
             }
-
-            loadUrl("https://appassets.androidplatform.net/assets/www/index.html")
         }
 
         setContentView(webView)
 
         ViewCompat.setOnApplyWindowInsetsListener(webView) { v, insets ->
             val bars = insets.getInsets(
-                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+                WindowInsetsCompat.Type.statusBars() or
+                    WindowInsetsCompat.Type.navigationBars() or
+                    WindowInsetsCompat.Type.displayCutout()
             )
+            Log.d("BoardGames101", "Insets l=${bars.left} t=${bars.top} r=${bars.right} b=${bars.bottom}")
             v.updatePadding(
                 left = bars.left,
                 top = bars.top,
                 right = bars.right,
                 bottom = bars.bottom
             )
-            insets
+            WindowInsetsCompat.CONSUMED
         }
+        ViewCompat.requestApplyInsets(webView)
+
+        webView.loadUrl("https://appassets.androidplatform.net/assets/www/index.html")
     }
 
     @Deprecated("Deprecated in Java")
