@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Chain Reaction — 103 Board Games</title>
+  <style>
+    :root { --bg:#0f172a; --panel:#1e293b; --border:#334155; --text:#f1f5f9; --muted:#94a3b8; --accent:#38bdf8; --anim-ms:260ms; }
+    * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+    body { font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); min-height:100dvh; display:flex; flex-direction:column; align-items:center; padding:max(12px,env(safe-area-inset-top)) 12px max(16px,env(safe-area-inset-bottom)); gap:10px; }
+    .bar { width:100%; max-width:540px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
+    a { color:var(--accent); text-decoration:none; font-weight:700; font-size:0.92rem; }
+    button { background:var(--panel); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:7px 11px; font-weight:600; font-size:0.84rem; cursor:pointer; }
+    button.primary { background:var(--accent); color:#0f172a; border-color:var(--accent); }
+    .hud, .card { width:100%; max-width:540px; background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:12px; }
+    .hud { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+    .muted { color:var(--muted); font-size:0.8rem; }
+    .board { display:grid; grid-template-columns:repeat(6,1fr); gap:4px; width:100%; max-width:480px; margin:0 auto; aspect-ratio:1/1; }
+    .cell { background:var(--bg); border:2px solid var(--border); border-radius:10px; display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:3px; padding:4px; cursor:pointer; position:relative; }
+    .cell.burst { transform:scale(1.06); box-shadow:0 0 14px var(--accent); }
+    .orb { width:14px; height:14px; border-radius:50%; box-shadow:inset -2px -2px 4px rgba(0,0,0,0.45), 0 0 6px rgba(255,255,255,0.25); }
+    .p0 { border-color:#ef4444; } .p0 .orb { background:#ef4444; }
+    .p1 { border-color:#38bdf8; } .p1 .orb { background:#38bdf8; }
+    .p2 { border-color:#22c55e; } .p2 .orb { background:#22c55e; }
+    .p3 { border-color:#facc15; } .p3 .orb { background:#facc15; }
+    .counts { width:100%; max-width:540px; display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between; font-size:0.82rem; color:var(--muted); }
+  </style>
+</head>
+<body data-game-id="103-chain-reaction">
+  <div class="bar">
+    <a href="../../index.html">← Launcher</a>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+      <button class="primary" id="undoBtn">Undo</button>
+      <button id="resetBtn">New Game</button>
+    </div>
+  </div>
+  <div class="hud">
+    <div>
+      <strong id="status">Player 1's turn</strong>
+      <div class="muted">Chain Reaction 6×6 — Corner=2, Edge=3, Center=4 orbs</div>
+    </div>
+    <div class="muted" id="roundInfo">Round 1</div>
+  </div>
+  <div class="card">
+    <div id="board" class="board"></div>
+  </div>
+  <div class="counts" id="counts"></div>
+  <script>
+    (() => {
+      const ROWS = 6, COLS = 6;
+      const NAMES = ['Red', 'Cyan', 'Green', 'Gold'];
+      const boardEl = document.getElementById('board');
+      const statusEl = document.getElementById('status');
+      const roundEl = document.getElementById('roundInfo');
+      const countsEl = document.getElementById('counts');
+
+      let grid, turn, round, movesMade, over, history = [], busy = false, aiTimer = null;
+
+      function getRt() {
+        return window.__GAME_RUNTIME_CONFIG__ || { players: 2, activeSeats: ['manual', 'auto'], aiDelayMs: 320, animMs: 260 };
+      }
+
+      function playerCount() {
+        return Math.min(4, Math.max(2, Number(getRt().players) || 2));
+      }
+
+      function criticalMass(r, c) {
+        let n = 4;
+        if (r === 0 || r === ROWS - 1) n--;
+        if (c === 0 || c === COLS - 1) n--;
+        return n;
+      }
+
+      function cloneGrid(g) {
+        return g.map(row => row.map(cell => ({ owner: cell.owner, count: cell.count })));
+      }
+
+      function initGame() {
+        clearAi();
+        busy = false;
+        over = null;
+        turn = 0;
+        round = 1;
+        movesMade = 0;
+        history = [];
+        grid = Array.from({ length: ROWS }, () => Array.from({ length: COLS }, () => ({ owner: -1, count: 0 })));
+        render();
+        scheduleAi();
+      }
+
+      function clearAi() {
+        if (aiTimer) { clearTimeout(aiTimer); aiTimer = null; }
+      }
+
+      function isAutoSeat(pIdx) {
+        const rt = getRt();
+        return (rt.activeSeats && rt.activeSeats[pIdx]) === 'auto';
+      }
+
+      function sleep(ms) {
+        return new Promise(resolve => setTimeout(resolve, ms));
+      }
+
+      function checkWinner() {
+        const pCount = playerCount();
+        if (movesMade < pCount) return null;
+        const alive = new Set();
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            if (grid[r][c].count > 0 && grid[r][c].owner >= 0) alive.add(grid[r][c].owner);
+          }
+        }
+        if (alive.size === 1) {
+          const w = [...alive][0];
+          return `Player ${w + 1} (${NAMES[w]}) wins!`;
+        }
+        return null;
+      }
+
+      async function playMove(r, c) {
+        if (busy || over) return;
+        const pCount = playerCount();
+        const cell = grid[r][c];
+        if (cell.owner !== -1 && cell.owner !== turn) return;
+
+        history.push({ grid: cloneGrid(grid), turn, round, movesMade });
+        busy = true;
+        clearAi();
+
+        const queue = [[r, c]];
+        cell.owner = turn;
+        cell.count += 1;
+        movesMade += 1;
+
+        const rt = getRt();
+        const stepMs = rt.animations === false ? 0 : Math.max(30, Math.min(240, rt.animMs || 140));
+        let guard = 0;
+
+        while (queue.length && guard < 600) {
+          guard++;
+          const explosions = [];
+          for (let i = 0; i < queue.length; i++) {
+            const [er, ec] = queue[i];
+            const cap = criticalMass(er, ec);
+            if (grid[er][ec].count >= cap) explosions.push([er, ec]);
+          }
+          if (!explosions.length) break;
+          queue.length = 0;
+
+          const burstSet = new Set();
+          for (const [er, ec] of explosions) {
+            const cap = criticalMass(er, ec);
+            grid[er][ec].count -= cap;
+            if (grid[er][ec].count <= 0) { grid[er][ec].count = 0; grid[er][ec].owner = -1; }
+            burstSet.add(`${er},${ec}`);
+
+            for (const [dr, dc] of [[-1,0],[1,0],[0,-1],[0,1]]) {
+              const nr = er + dr, nc = ec + dc;
+              if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS) {
+                grid[nr][nc].owner = turn;
+                grid[nr][nc].count += 1;
+                if (grid[nr][nc].count >= criticalMass(nr, nc)) queue.push([nr, nc]);
+              }
+            }
+          }
+
+          render(burstSet);
+          if (stepMs > 0) await sleep(stepMs);
+
+          const winText = checkWinner();
+          if (winText) { over = winText; break; }
+        }
+
+        if (!over) over = checkWinner();
+        if (!over) {
+          turn = (turn + 1) % pCount;
+          if (turn === 0) round += 1;
+        }
+
+        busy = false;
+        render();
+        scheduleAi();
+      }
+
+      function chooseAiMove() {
+        const candidates = [];
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            const cell = grid[r][c];
+            if (cell.owner === -1 || cell.owner === turn) {
+              const cap = criticalMass(r, c);
+              let score = (cell.count + 1 === cap ? 10 : 0) + (cap === 2 ? 4 : cap === 3 ? 2 : 0);
+              for (const [dr, dc] of [[-1,0],[1,0],[0,-1],[0,1]]) {
+                const nr = r + dr, nc = c + dc;
+                if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS) {
+                  const nb = grid[nr][nc];
+                  if (nb.owner !== -1 && nb.owner !== turn && nb.count + 1 >= criticalMass(nr, nc)) score -= 8;
+                }
+              }
+              candidates.push({ r, c, score: score + Math.random() * 3 });
+            }
+          }
+        }
+        candidates.sort((a, b) => b.score - a.score);
+        return candidates[0] || null;
+      }
+
+      function scheduleAi() {
+        clearAi();
+        if (over || busy || !isAutoSeat(turn)) return;
+        const rt = getRt();
+        aiTimer = setTimeout(() => {
+          const pick = chooseAiMove();
+          if (pick) playMove(pick.r, pick.c);
+        }, rt.aiDelayMs ?? 320);
+      }
+
+      function render(burstSet = new Set()) {
+        const pCount = playerCount();
+        boardEl.innerHTML = '';
+        const totals = Array(pCount).fill(0);
+
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            const cell = grid[r][c];
+            if (cell.owner >= 0 && cell.owner < pCount) totals[cell.owner] += cell.count;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'cell' + (cell.owner >= 0 ? ` p${cell.owner}` : '') + (burstSet.has(`${r},${c}`) ? ' burst' : '');
+            for (let i = 0; i < Math.min(cell.count, 6); i++) {
+              const orb = document.createElement('span');
+              orb.className = 'orb';
+              btn.appendChild(orb);
+            }
+            btn.onclick = () => {
+              if (!isAutoSeat(turn)) playMove(r, c);
+            };
+            boardEl.appendChild(btn);
+          }
+        }
+
+        const seatMode = isAutoSeat(turn) ? 'Auto' : 'Manual';
+        statusEl.textContent = over || `Player ${turn + 1} (${NAMES[turn]}) · ${seatMode}`;
+        roundEl.textContent = `Round ${round}`;
+        countsEl.innerHTML = totals.map((cnt, i) => `<span>P${i + 1} ${NAMES[i]}: <strong>${cnt}</strong></span>`).join('');
+      }
+
+      document.getElementById('undoBtn').onclick = () => {
+        if (busy || !history.length) return;
+        clearAi();
+        const prev = history.pop();
+        grid = prev.grid; turn = prev.turn; round = prev.round; movesMade = prev.movesMade; over = null;
+        render(); scheduleAi();
+      };
+      document.getElementById('resetBtn').onclick = initGame;
+      window.addEventListener('game:reset', initGame);
+      window.addEventListener('game:config', () => { render(); scheduleAi(); });
+
+      initGame();
+    })();
+  </script>
+  <script src="../../assets/runtime-controls.js"></script>
+</body>
+</html>

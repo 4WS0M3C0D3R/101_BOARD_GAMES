@@ -713,5 +713,13 @@
     "players": "1-2P",
     "description": "Complete 8x8 Chess with castling, en passant, promotion, check/checkmate detection, undo, and Auto/Manual runtime seats.",
     "path": "games/102-chess/index.html"
+  },
+  {
+  "id": "103-chain-reaction",
+  "name": "Chain Reaction",
+  "category": "Strategy & Arcade Boards",
+  "players": "2-4P",
+  "description": "6x6 orb-splitting Chain Reaction with cascading bursts, undo, and Auto/Manual runtime seats.",
+  "path": "games/103-chain-reaction/index.html"
   }
 ]
