@@ -2,19 +2,623 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pachisi / Ludo</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Ludo — 101 Board Games</title>
   <style>
-    body { font-family: system-ui, sans-serif; background: #0f172a; color: #f1f5f9; padding: 2rem; }
-    a { color: #38bdf8; text-decoration: none; font-size: 0.95rem; }
-    h1 { margin-top: 1rem; }
-    p { color: #94a3b8; margin-top: 0.5rem; }
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --red: #ef4444;
+      --green: #22c55e;
+      --yellow: #eab308;
+      --blue: #3b82f6;
+      --safe: #475569;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 12px;
+      gap: 10px;
+    }
+    .topbar {
+      width: 100%;
+      max-width: 520px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .back {
+      color: #38bdf8;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+    .controls { display: flex; gap: 6px; align-items: center; }
+    select, button {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.primary {
+      background: #38bdf8;
+      color: #0f172a;
+      border-color: #38bdf8;
+    }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .hud {
+      width: 100%;
+      max-width: 520px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .turn-info { display: flex; flex-direction: column; gap: 2px; }
+    .turn-title { font-weight: 700; font-size: 1rem; display: flex; align-items: center; gap: 8px; }
+    .dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+    .hint { font-size: 0.8rem; color: var(--muted); }
+    .dice-box { display: flex; align-items: center; gap: 10px; }
+    .dice {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      background: #f8fafc;
+      color: #0f172a;
+      font-size: 1.5rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.35);
+      user-select: none;
+    }
+    .dice.rolling { animation: shake 0.25s infinite; }
+    @keyframes shake {
+      0% { transform: rotate(-6deg) scale(1.05); }
+      50% { transform: rotate(6deg) scale(0.95); }
+      100% { transform: rotate(-6deg) scale(1.05); }
+    }
+    .board-wrap {
+      width: 100%;
+      max-width: 520px;
+      aspect-ratio: 1 / 1;
+      background: #1e293b;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 4px;
+    }
+    .board {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      grid-template-columns: repeat(15, 1fr);
+      grid-template-rows: repeat(15, 1fr);
+      gap: 1px;
+      background: #0f172a;
+    }
+    .cell {
+      background: #1e293b;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.65rem;
+    }
+    .yard-red { background: rgba(239, 68, 68, 0.22); }
+    .yard-green { background: rgba(34, 197, 94, 0.22); }
+    .yard-yellow { background: rgba(234, 179, 8, 0.22); }
+    .yard-blue { background: rgba(59, 130, 246, 0.22); }
+
+    .path-red { background: rgba(239, 68, 68, 0.42); }
+    .path-green { background: rgba(34, 197, 94, 0.42); }
+    .path-yellow { background: rgba(234, 179, 8, 0.42); }
+    .path-blue { background: rgba(59, 130, 246, 0.42); }
+
+    .safe::after {
+      content: "★";
+      color: rgba(241, 245, 249, 0.45);
+      font-size: 0.75rem;
+      position: absolute;
+      pointer-events: none;
+    }
+    .home-center {
+      background: conic-gradient(
+        from 45deg,
+        var(--green) 0deg 90deg,
+        var(--yellow) 90deg 180deg,
+        var(--blue) 180deg 270deg,
+        var(--red) 270deg 360deg
+      );
+    }
+    .yard-slot {
+      width: 72%;
+      height: 72%;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+    .tokens {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      z-index: 2;
+    }
+    .token {
+      width: 68%;
+      height: 68%;
+      max-width: 22px;
+      max-height: 22px;
+      border-radius: 50%;
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.55);
+      cursor: pointer;
+      transition: transform 0.12s;
+    }
+    .tokens.multi .token { width: 44%; height: 44%; border-width: 1.5px; }
+    .token.red { background: var(--red); }
+    .token.green { background: var(--green); }
+    .token.yellow { background: var(--yellow); }
+    .token.blue { background: var(--blue); }
+    .token.movable {
+      animation: pulse 0.7s infinite alternate;
+      box-shadow: 0 0 0 3px #ffffff, 0 0 10px #38bdf8;
+    }
+    @keyframes pulse {
+      from { transform: scale(0.95); }
+      to { transform: scale(1.18); }
+    }
+    .scoreboard {
+      width: 100%;
+      max-width: 520px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+    .p-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 0.78rem;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .p-card.active { border-color: #38bdf8; }
   </style>
 </head>
 <body>
-  <a href="../../index.html">&larr; Back to Launcher</a>
-  <h1>Pachisi / Ludo</h1>
-  <p><strong>Category:</strong> Classic & Abstract Strategy</p>
-  <p>Classic race-around-the-board dice game.</p>
+  <div class="topbar">
+    <a class="back" href="../../index.html">← Launcher</a>
+    <div class="controls">
+      <select id="mode">
+        <option value="1v3">1P vs 3 AI</option>
+        <option value="2v2">2P + 2 AI</option>
+        <option value="4p">4P Pass &amp; Play</option>
+      </select>
+      <button id="newGameBtn">New Game</button>
+    </div>
+  </div>
+
+  <div class="hud">
+    <div class="turn-info">
+      <div class="turn-title">
+        <span id="turnDot" class="dot"></span>
+        <span id="turnText">Red's Turn</span>
+      </div>
+      <div id="hintText" class="hint">Tap Roll Dice to start</div>
+    </div>
+    <div class="dice-box">
+      <div id="diceFace" class="dice">🎲</div>
+      <button id="rollBtn" class="primary">Roll Dice</button>
+    </div>
+  </div>
+
+  <div class="board-wrap">
+    <div id="board" class="board"></div>
+  </div>
+
+  <div id="scoreboard" class="scoreboard"></div>
+
+  <script>
+    // 52-tile outer track coordinates [row, col] clockwise starting from Red's start square (6,1)
+    const MAIN_TRACK = [
+      [6,1],[6,2],[6,3],[6,4],[6,5],
+      [5,6],[4,6],[3,6],[2,6],[1,6],[0,6],
+      [0,7],[0,8],
+      [1,8],[2,8],[3,8],[4,8],[5,8],
+      [6,9],[6,10],[6,11],[6,12],[6,13],[6,14],
+      [7,14],[8,14],
+      [8,13],[8,12],[8,11],[8,10],[8,9],
+      [9,8],[10,8],[11,8],[12,8],[13,8],[14,8],
+      [14,7],[14,6],
+      [13,6],[12,6],[11,6],[10,6],[9,6],
+      [8,5],[8,4],[8,3],[8,2],[8,1],[8,0],
+      [7,0],[6,0]
+    ];
+
+    const HOME_LANES = {
+      red:    [[7,1],[7,2],[7,3],[7,4],[7,5],[7,6]],
+      green:  [[1,7],[2,7],[3,7],[4,7],[5,7],[6,7]],
+      yellow: [[7,13],[7,12],[7,11],[7,10],[7,9],[7,8]],
+      blue:   [[13,7],[12,7],[11,7],[10,7],[9,7],[8,7]]
+    };
+
+    const YARD_COORDS = {
+      red:    [[2,2],[2,3],[3,2],[3,3]],
+      green:  [[2,11],[2,12],[3,11],[3,12]],
+      yellow: [[11,11],[11,12],[12,11],[12,12]],
+      blue:   [[11,2],[11,3],[12,2],[12,3]]
+    };
+
+    const PLAYERS = [
+      { id: 'red',    name: 'Red',    color: '#ef4444', startIdx: 0 },
+      { id: 'green',  name: 'Green',  color: '#22c55e', startIdx: 13 },
+      { id: 'yellow', name: 'Yellow', color: '#eab308', startIdx: 26 },
+      { id: 'blue',   name: 'Blue',   color: '#3b82f6', startIdx: 39 }
+    ];
+
+    // Safe indices on MAIN_TRACK (4 colored starts + 4 star squares)
+    const SAFE_TRACK_INDICES = new Set([0, 8, 13, 21, 26, 34, 39, 47]);
+    const DICE_ICONS = ['🎲','⚀','⚁','⚂','⚃','⚄','⚅'];
+
+    let state = null;
+    let aiTimer = null;
+
+    function loadWins() {
+      try {
+        return JSON.parse(localStorage.getItem('ludo_wins_v1') || '{"red":0,"green":0,"yellow":0,"blue":0}');
+      } catch (_) {
+        return { red: 0, green: 0, yellow: 0, blue: 0 };
+      }
+    }
+
+    function saveWins(wins) {
+      try { localStorage.setItem('ludo_wins_v1', JSON.stringify(wins)); } catch (_) {}
+    }
+
+    function buildStaticBoard() {
+      const board = document.getElementById('board');
+      board.innerHTML = '';
+      for (let r = 0; r < 15; r++) {
+        for (let c = 0; c < 15; c++) {
+          const cell = document.createElement('div');
+          cell.className = 'cell';
+          cell.dataset.rc = `${r},${c}`;
+
+          // 6x6 corner yards
+          if (r < 6 && c < 6) cell.classList.add('yard-red');
+          else if (r < 6 && c > 8) cell.classList.add('yard-green');
+          else if (r > 8 && c > 8) cell.classList.add('yard-yellow');
+          else if (r > 8 && c < 6) cell.classList.add('yard-blue');
+          else if (r >= 6 && r <= 8 && c >= 6 && c <= 8) cell.classList.add('home-center');
+
+          // Home lanes & start cells
+          if (r === 7 && c >= 1 && c <= 5) cell.classList.add('path-red');
+          if (c === 7 && r >= 1 && r <= 5) cell.classList.add('path-green');
+          if (r === 7 && c >= 9 && c <= 13) cell.classList.add('path-yellow');
+          if (c === 7 && r >= 9 && r <= 13) cell.classList.add('path-blue');
+
+          if (r === 6 && c === 1) cell.classList.add('path-red', 'safe');
+          if (r === 1 && c === 8) cell.classList.add('path-green', 'safe');
+          if (r === 8 && c === 13) cell.classList.add('path-yellow', 'safe');
+          if (r === 13 && c === 6) cell.classList.add('path-blue', 'safe');
+
+          if ((r === 2 && c === 6) || (r === 6 && c === 12) || (r === 12 && c === 8) || (r === 8 && c === 2)) {
+            cell.classList.add('safe');
+          }
+
+          // Yard token slots
+          for (const pid of Object.keys(YARD_COORDS)) {
+            if (YARD_COORDS[pid].some(([yr, yc]) => yr === r && yc === c)) {
+              const slot = document.createElement('div');
+              slot.className = 'yard-slot';
+              cell.appendChild(slot);
+            }
+          }
+
+          const tokenLayer = document.createElement('div');
+          tokenLayer.className = 'tokens';
+          cell.appendChild(tokenLayer);
+          board.appendChild(cell);
+        }
+      }
+    }
+
+    function initGame() {
+      clearTimeout(aiTimer);
+      const mode = document.getElementById('mode').value;
+      const aiMap = {
+        '1v3': [false, true, true, true],
+        '2v2': [false, true, false, true],
+        '4p':  [false, false, false, false]
+      }[mode];
+
+      state = {
+        turn: 0,
+        dice: null,
+        phase: 'ROLL', // ROLL | MOVE | OVER
+        consecutiveSixes: 0,
+        winner: null,
+        players: PLAYERS.map((p, idx) => ({
+          ...p,
+          isAI: aiMap[idx],
+          // step: -1 = in yard, 0..50 = outer track steps from player's start, 51..56 = home lane (56 = finished)
+          tokens: [-1, -1, -1, -1]
+        }))
+      };
+      renderAll();
+      maybeTriggerAI();
+    }
+
+    function getTrackIndex(playerIdx, step) {
+      return (PLAYERS[playerIdx].startIdx + step) % 52;
+    }
+
+    function getTokenCoord(playerIdx, tokenIdx) {
+      const p = state.players[playerIdx];
+      const step = p.tokens[tokenIdx];
+      if (step === -1) return YARD_COORDS[p.id][tokenIdx];
+      if (step <= 50) return MAIN_TRACK[getTrackIndex(playerIdx, step)];
+      return HOME_LANES[p.id][step - 51];
+    }
+
+    function getMovableTokens(playerIdx, diceVal) {
+      const p = state.players[playerIdx];
+      const movable = [];
+      p.tokens.forEach((step, idx) => {
+        if (step === -1 && diceVal === 6) movable.push(idx);
+        else if (step >= 0 && step + diceVal <= 56) movable.push(idx);
+      });
+      return movable;
+    }
+
+    function rollDice() {
+      if (state.phase !== 'ROLL') return;
+      const rollBtn = document.getElementById('rollBtn');
+      const diceFace = document.getElementById('diceFace');
+      rollBtn.disabled = true;
+      diceFace.classList.add('rolling');
+
+      setTimeout(() => {
+        diceFace.classList.remove('rolling');
+        const val = Math.floor(Math.random() * 6) + 1;
+        state.dice = val;
+        diceFace.textContent = DICE_ICONS[val];
+
+        if (val === 6) state.consecutiveSixes++;
+        else state.consecutiveSixes = 0;
+
+        if (state.consecutiveSixes === 3) {
+          state.consecutiveSixes = 0;
+          setHint(`${state.players[state.turn].name} rolled three 6s! Turn forfeited.`);
+          setTimeout(nextTurn, 750);
+          return;
+        }
+
+        const movable = getMovableTokens(state.turn, val);
+        if (!movable.length) {
+          setHint(`Rolled ${val} — no valid moves.`);
+          renderAll();
+          setTimeout(nextTurn, 750);
+          return;
+        }
+
+        state.phase = 'MOVE';
+        renderAll();
+
+        // Auto-move if only 1 distinct option exists for human, or run AI
+        const uniqueSteps = new Set(movable.map(i => state.players[state.turn].tokens[i]));
+        if (state.players[state.turn].isAI) {
+          aiTimer = setTimeout(() => chooseAIMove(movable), 500);
+        } else if (uniqueSteps.size === 1) {
+          setTimeout(() => executeMove(movable[0]), 350);
+        } else {
+          setHint(`Rolled ${val} — tap a highlighted token.`);
+        }
+      }, 280);
+    }
+
+    function chooseAIMove(movable) {
+      const pIdx = state.turn;
+      const dice = state.dice;
+      let bestToken = movable[0];
+      let bestScore = -999;
+
+      for (const tIdx of movable) {
+        const cur = state.players[pIdx].tokens[tIdx];
+        const next = cur === -1 ? 0 : cur + dice;
+        let score = next;
+
+        if (cur === -1) score += 45; // Bring token out of yard
+        if (next === 56) score += 90; // Reach home
+        if (next >= 51 && cur < 51) score += 40; // Enter safe home stretch
+
+        if (next <= 50) {
+          const trackIdx = getTrackIndex(pIdx, next);
+          if (SAFE_TRACK_INDICES.has(trackIdx)) score += 25;
+          // Check capture opportunity
+          for (let op = 0; op < 4; op++) {
+            if (op === pIdx) continue;
+            state.players[op].tokens.forEach(opStep => {
+              if (opStep >= 0 && opStep <= 50 && getTrackIndex(op, opStep) === trackIdx && !SAFE_TRACK_INDICES.has(trackIdx)) {
+                score += 110;
+              }
+            });
+          }
+        }
+
+        if (score > bestScore) {
+          bestScore = score;
+          bestToken = tIdx;
+        }
+      }
+      executeMove(bestToken);
+    }
+
+    function executeMove(tokenIdx) {
+      if (state.phase !== 'MOVE') return;
+      const pIdx = state.turn;
+      const p = state.players[pIdx];
+      const movable = getMovableTokens(pIdx, state.dice);
+      if (!movable.includes(tokenIdx)) return;
+
+      const cur = p.tokens[tokenIdx];
+      const next = cur === -1 ? 0 : cur + state.dice;
+      p.tokens[tokenIdx] = next;
+
+      let captured = false;
+      let reachedHome = (next === 56 && cur !== 56);
+
+      // Check capture on main track
+      if (next <= 50) {
+        const trackIdx = getTrackIndex(pIdx, next);
+        if (!SAFE_TRACK_INDICES.has(trackIdx)) {
+          for (let op = 0; op < 4; op++) {
+            if (op === pIdx) continue;
+            state.players[op].tokens.forEach((opStep, opTok) => {
+              if (opStep >= 0 && opStep <= 50 && getTrackIndex(op, opStep) === trackIdx) {
+                state.players[op].tokens[opTok] = -1;
+                captured = true;
+              }
+            });
+          }
+        }
+      }
+
+      // Check win condition
+      if (p.tokens.every(s => s === 56)) {
+        state.phase = 'OVER';
+        state.winner = p;
+        const wins = loadWins();
+        wins[p.id] = (wins[p.id] || 0) + 1;
+        saveWins(wins);
+        renderAll();
+        setHint(`🏆 ${p.name} wins the match!`);
+        return;
+      }
+
+      // Bonus roll on 6, capture, or reaching home
+      if (state.dice === 6 || captured || reachedHome) {
+        state.phase = 'ROLL';
+        state.dice = null;
+        renderAll();
+        setHint(captured ? `💥 Capture! Bonus roll for ${p.name}.` : `Bonus roll for ${p.name}!`);
+        maybeTriggerAI();
+      } else {
+        nextTurn();
+      }
+    }
+
+    function nextTurn() {
+      state.turn = (state.turn + 1) % 4;
+      state.phase = 'ROLL';
+      state.dice = null;
+      state.consecutiveSixes = 0;
+      renderAll();
+      maybeTriggerAI();
+    }
+
+    function maybeTriggerAI() {
+      const p = state.players[state.turn];
+      if (state.phase === 'ROLL' && p.isAI) {
+        setHint(`${p.name} (AI) is thinking...`);
+        aiTimer = setTimeout(rollDice, 550);
+      } else if (state.phase === 'ROLL') {
+        setHint(`Tap Roll Dice for ${p.name}`);
+      }
+    }
+
+    function setHint(msg) {
+      document.getElementById('hintText').textContent = msg;
+    }
+
+    function renderAll() {
+      const active = state.players[state.turn];
+      document.getElementById('turnDot').style.background = active.color;
+      document.getElementById('turnText').textContent = state.winner
+        ? `${state.winner.name} Wins!`
+        : `${active.name}'s Turn ${active.isAI ? '(AI)' : ''}`;
+
+      const rollBtn = document.getElementById('rollBtn');
+      rollBtn.disabled = !(state.phase === 'ROLL' && !active.isAI);
+      if (state.dice === null) document.getElementById('diceFace').textContent = '🎲';
+
+      // Clear existing tokens
+      document.querySelectorAll('.tokens').forEach(el => {
+        el.innerHTML = '';
+        el.classList.remove('multi');
+      });
+
+      const movable = (state.phase === 'MOVE' && !active.isAI)
+        ? getMovableTokens(state.turn, state.dice)
+        : [];
+
+      const cellMap = {};
+      state.players.forEach((p, pIdx) => {
+        p.tokens.forEach((step, tIdx) => {
+          const [r, c] = getTokenCoord(pIdx, tIdx);
+          const key = `${r},${c}`;
+          if (!cellMap[key]) cellMap[key] = [];
+          cellMap[key].push({ p, pIdx, tIdx, canMove: pIdx === state.turn && movable.includes(tIdx) });
+        });
+      });
+
+      for (const [rc, list] of Object.entries(cellMap)) {
+        const cell = document.querySelector(`.cell[data-rc="${rc}"] .tokens`);
+        if (!cell) continue;
+        if (list.length > 1) cell.classList.add('multi');
+        list.forEach(item => {
+          const tok = document.createElement('div');
+          tok.className = `token ${item.p.id}${item.canMove ? ' movable' : ''}`;
+          if (item.canMove) tok.onclick = () => executeMove(item.tIdx);
+          cell.appendChild(tok);
+        });
+      }
+
+      // Render scoreboard
+      const wins = loadWins();
+      document.getElementById('scoreboard').innerHTML = state.players.map((p, idx) => {
+        const homeCount = p.tokens.filter(s => s === 56).length;
+        return `
+          <div class="p-card ${idx === state.turn ? 'active' : ''}">
+            <strong style="color:${p.color}">${p.name} ${p.isAI ? '(AI)' : ''}</strong>
+            <span>Home: ${homeCount}/4</span>
+            <span style="color:var(--muted)">Wins: ${wins[p.id] || 0}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('rollBtn').addEventListener('click', rollDice);
+    document.getElementById('newGameBtn').addEventListener('click', initGame);
+    document.getElementById('mode').addEventListener('change', initGame);
+
+    buildStaticBoard();
+    initGame();
+  </script>
 </body>
 </html>
