@@ -118,11 +118,19 @@ jobs:
         with:
           name: web-launcher
           path: www
-      - name: Sync prepared web bundle for Tauri
+      - name: Sync prepared web bundle for Tauri (Unix)
+        if: runner.os != 'Windows'
         run: |
           rm -rf web-dist
           mkdir -p web-dist
           cp -r www/* web-dist/
+      - name: Sync prepared web bundle for Tauri (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          if (Test-Path web-dist) { Remove-Item -Recurse -Force web-dist }
+          New-Item -ItemType Directory -Path web-dist | Out-Null
+          Copy-Item -Path www\* -Destination web-dist -Recurse -Force
       - uses: actions/setup-node@v4
         with:
           node-version: 20
