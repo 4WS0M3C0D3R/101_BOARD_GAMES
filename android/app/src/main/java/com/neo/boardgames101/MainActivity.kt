@@ -17,6 +17,7 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
+import androidx.core.view.doOnAttach
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
 import androidx.webkit.WebViewAssetLoader
@@ -79,22 +80,28 @@ class MainActivity : AppCompatActivity() {
 
         setContentView(webView)
 
-        ViewCompat.setOnApplyWindowInsetsListener(webView) { v, insets ->
-            val bars = insets.getInsets(
-                WindowInsetsCompat.Type.statusBars() or
-                    WindowInsetsCompat.Type.navigationBars() or
-                    WindowInsetsCompat.Type.displayCutout()
-            )
-            Log.d("BoardGames101", "Insets l=${bars.left} t=${bars.top} r=${bars.right} b=${bars.bottom}")
-            v.updatePadding(
-                left = bars.left,
-                top = bars.top,
-                right = bars.right,
-                bottom = bars.bottom
-            )
-            WindowInsetsCompat.CONSUMED
+        webView.doOnAttach { view ->
+            ViewCompat.setOnApplyWindowInsetsListener(view) { v, insets ->
+                val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+                val cutout = insets.getInsets(WindowInsetsCompat.Type.displayCutout())
+
+                val left = maxOf(systemBars.left, cutout.left)
+                val top = maxOf(systemBars.top, cutout.top)
+                val right = maxOf(systemBars.right, cutout.right)
+                val bottom = maxOf(systemBars.bottom, cutout.bottom)
+
+                Log.d("BoardGames101", "Insets l=$left t=$top r=$right b=$bottom (sysTop=${systemBars.top}, cutTop=${cutout.top})")
+
+                v.updatePadding(
+                    left = left,
+                    top = top,
+                    right = right,
+                    bottom = bottom
+                )
+                insets
+            }
+            ViewCompat.requestApplyInsets(view)
         }
-        ViewCompat.requestApplyInsets(webView)
 
         webView.loadUrl("https://appassets.androidplatform.net/assets/www/index.html")
     }
