@@ -1,0 +1,8 @@
+{
+  "id": "069-cant-stop",
+  "name": "Can't Stop",
+  "category": "Dice, Push-Your-Luck & Roll-and-Write",
+  "description": "Advance up to 3 runners on columns 2\u201312 without busting.",
+  "version": "1.0.0",
+  "entry": "index.html"
+}

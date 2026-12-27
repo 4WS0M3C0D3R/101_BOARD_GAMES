@@ -1,0 +1,8 @@
+{
+  "id": "008-nine-mens-morris",
+  "name": "Nine Men's Morris",
+  "category": "Classic & Abstract Strategy",
+  "description": "Form mills to remove opponent pieces.",
+  "version": "1.0.0",
+  "entry": "index.html"
+}

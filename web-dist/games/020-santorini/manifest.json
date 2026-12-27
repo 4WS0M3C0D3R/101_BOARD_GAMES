@@ -1,0 +1,8 @@
+{
+  "id": "020-santorini",
+  "name": "Santorini",
+  "category": "Classic & Abstract Strategy",
+  "description": "Build 3-level towers and climb to the top to win.",
+  "version": "1.0.0",
+  "entry": "index.html"
+}

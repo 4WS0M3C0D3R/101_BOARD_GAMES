@@ -1,0 +1,8 @@
+{
+  "id": "032-qwirkle",
+  "name": "Qwirkle",
+  "category": "Grid, Tile & Territory Control",
+  "description": "Line up matching colors or shapes for combo points.",
+  "version": "1.0.0",
+  "entry": "index.html"
+}

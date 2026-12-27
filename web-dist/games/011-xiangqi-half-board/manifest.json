@@ -1,0 +1,8 @@
+{
+  "id": "011-xiangqi-half-board",
+  "name": "Xiangqi (Half-Board)",
+  "category": "Classic & Abstract Strategy",
+  "description": "Simplified Chinese chess with cannons and rivers.",
+  "version": "1.0.0",
+  "entry": "index.html"
+}

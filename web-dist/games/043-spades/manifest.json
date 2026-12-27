@@ -1,0 +1,8 @@
+{
+  "id": "043-spades",
+  "name": "Spades",
+  "category": "Card-Driven & Deck-Building Hybrids",
+  "description": "Partnership trick-taking with bidding.",
+  "version": "1.0.0",
+  "entry": "index.html"
+}

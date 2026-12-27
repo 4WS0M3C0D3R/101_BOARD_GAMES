@@ -1,0 +1,8 @@
+{
+  "id": "001-mini-chess-5x5",
+  "name": "Mini-Chess (5x5)",
+  "category": "Classic & Abstract Strategy",
+  "description": "Fast-paced chess variant with no castling.",
+  "version": "1.0.0",
+  "entry": "index.html"
+}

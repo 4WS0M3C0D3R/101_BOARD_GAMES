@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>101 Board Games Launcher</title>
+  <style>
+    :root { --bg: #0f172a; --card: #1e293b; --text: #f1f5f9; --muted: #94a3b8; --accent: #38bdf8; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); padding: 1.5rem; }
+    header { max-width: 1200px; margin: 0 auto 1.5rem; display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; }
+    h1 { font-size: 1.5rem; }
+    .controls { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+    input, select { background: var(--card); color: var(--text); border: 1px solid #334155; border-radius: 8px; padding: 0.5rem 0.75rem; font-size: 0.95rem; }
+    .grid { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1rem; }
+    .card { background: var(--card); border: 1px solid #334155; border-radius: 12px; padding: 1rem; display: flex; flex-direction: column; gap: 0.5rem; text-decoration: none; color: inherit; transition: border-color 0.15s, transform 0.15s; }
+    .card:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .cat { font-size: 0.75rem; color: var(--accent); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+    .title { font-size: 1.05rem; font-weight: 600; }
+    .desc { font-size: 0.85rem; color: var(--muted); line-height: 1.4; }
+    .empty { grid-column: 1 / -1; text-align: center; color: var(--muted); padding: 2rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>101 Board Games Launcher</h1>
+    <div class="controls">
+      <input id="search" type="search" placeholder="Search games..." />
+      <select id="category">
+        <option value="">All Categories</option>
+      </select>
+    </div>
+  </header>
+  <main id="grid" class="grid"></main>
+  <script>
+    let allGames = [];
+    async function init() {
+      const res = await fetch('games.json');
+      allGames = await res.json();
+      const catSelect = document.getElementById('category');
+      [...new Set(allGames.map(g => g.category))].forEach(cat => {
+        const opt = document.createElement('option');
+        opt.value = cat;
+        opt.textContent = cat;
+        catSelect.appendChild(opt);
+      });
+      render();
+    }
+    function render() {
+      const q = document.getElementById('search').value.toLowerCase();
+      const cat = document.getElementById('category').value;
+      const filtered = allGames.filter(g =>
+        (!cat || g.category === cat) &&
+        (!q || g.name.toLowerCase().includes(q) || g.description.toLowerCase().includes(q))
+      );
+      const grid = document.getElementById('grid');
+      if (!filtered.length) {
+        grid.innerHTML = '<div class="empty">No matching games found.</div>';
+        return;
+      }
+      grid.innerHTML = filtered.map(g => `
+        <a class="card" href="${g.path}">
+          <div class="cat">${g.category}</div>
+          <div class="title">${g.name}</div>
+          <div class="desc">${g.description}</div>
+        </a>
+      `).join('');
+    }
+    document.getElementById('search').addEventListener('input', render);
+    document.getElementById('category').addEventListener('change', render);
+    init();
+  </script>
+</body>
+</html>

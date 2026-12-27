@@ -1,0 +1,8 @@
+{
+  "id": "078-welcome-to-lite",
+  "name": "Welcome To... Lite",
+  "category": "Dice, Push-Your-Luck & Roll-and-Write",
+  "description": "Place house numbers into three street rows in ascending order.",
+  "version": "1.0.0",
+  "entry": "index.html"
+}

@@ -1,0 +1,8 @@
+{
+  "id": "048-freecell",
+  "name": "FreeCell",
+  "category": "Card-Driven & Deck-Building Hybrids",
+  "description": "Open-information solitaire with 4 free cells.",
+  "version": "1.0.0",
+  "entry": "index.html"
+}

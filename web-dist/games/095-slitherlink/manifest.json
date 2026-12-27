@@ -1,0 +1,8 @@
+{
+  "id": "095-slitherlink",
+  "name": "Slitherlink",
+  "category": "Word, Trivia, Social & Puzzle Boards",
+  "description": "Draw a single closed loop using numbered cell clues.",
+  "version": "1.0.0",
+  "entry": "index.html"
+}

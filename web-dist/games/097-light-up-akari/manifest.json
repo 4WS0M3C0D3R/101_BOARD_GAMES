@@ -1,0 +1,8 @@
+{
+  "id": "097-light-up-akari",
+  "name": "Light Up (Akari)",
+  "category": "Word, Trivia, Social & Puzzle Boards",
+  "description": "Place bulbs to illuminate all white squares without shining on each other.",
+  "version": "1.0.0",
+  "entry": "index.html"
+}

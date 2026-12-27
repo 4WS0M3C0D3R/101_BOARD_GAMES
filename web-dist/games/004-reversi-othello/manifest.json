@@ -1,0 +1,8 @@
+{
+  "id": "004-reversi-othello",
+  "name": "Reversi / Othello",
+  "category": "Classic & Abstract Strategy",
+  "description": "Flip-to-claim disc strategy on 8x8.",
+  "version": "1.0.0",
+  "entry": "index.html"
+}

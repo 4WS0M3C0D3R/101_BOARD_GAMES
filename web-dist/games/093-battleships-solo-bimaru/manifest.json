@@ -1,0 +1,8 @@
+{
+  "id": "093-battleships-solo-bimaru",
+  "name": "Battleships Solo (Bimaru)",
+  "category": "Word, Trivia, Social & Puzzle Boards",
+  "description": "Logic puzzle to place ships using row/column counts.",
+  "version": "1.0.0",
+  "entry": "index.html"
+}

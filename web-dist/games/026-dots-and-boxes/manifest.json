@@ -1,0 +1,8 @@
+{
+  "id": "026-dots-and-boxes",
+  "name": "Dots & Boxes",
+  "category": "Grid, Tile & Territory Control",
+  "description": "Draw edges to close squares and claim extra turns.",
+  "version": "1.0.0",
+  "entry": "index.html"
+}

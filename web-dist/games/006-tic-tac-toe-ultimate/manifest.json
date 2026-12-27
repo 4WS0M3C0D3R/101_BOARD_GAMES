@@ -1,0 +1,8 @@
+{
+  "id": "006-tic-tac-toe-ultimate",
+  "name": "Tic-Tac-Toe Ultimate",
+  "category": "Classic & Abstract Strategy",
+  "description": "9 nested 3x3 boards where your move dictates the opponent's grid.",
+  "version": "1.0.0",
+  "entry": "index.html"
+}

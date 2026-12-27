@@ -1,0 +1,8 @@
+{
+  "id": "010-shogi-mini-5x5",
+  "name": "Shogi (Mini 5x5)",
+  "category": "Classic & Abstract Strategy",
+  "description": "Captured pieces can be dropped back as your own.",
+  "version": "1.0.0",
+  "entry": "index.html"
+}

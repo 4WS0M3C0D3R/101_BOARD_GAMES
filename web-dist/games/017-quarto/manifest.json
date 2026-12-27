@@ -1,0 +1,8 @@
+{
+  "id": "017-quarto",
+  "name": "Quarto",
+  "category": "Classic & Abstract Strategy",
+  "description": "Place the piece your opponent chooses for you to line up 4 shared traits.",
+  "version": "1.0.0",
+  "entry": "index.html"
+}

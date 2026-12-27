@@ -1,0 +1,8 @@
+{
+  "id": "066-qwixx",
+  "name": "Qwixx",
+  "category": "Dice, Push-Your-Luck & Roll-and-Write",
+  "description": "Cross off ascending/descending color rows from shared dice.",
+  "version": "1.0.0",
+  "entry": "index.html"
+}

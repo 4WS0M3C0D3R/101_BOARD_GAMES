@@ -1,0 +1,8 @@
+{
+  "id": "087-nonogram-picross",
+  "name": "Nonogram / Picross",
+  "category": "Word, Trivia, Social & Puzzle Boards",
+  "description": "Reveal pixel art using row/column number clues.",
+  "version": "1.0.0",
+  "entry": "index.html"
+}

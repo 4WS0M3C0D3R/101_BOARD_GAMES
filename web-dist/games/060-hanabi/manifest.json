@@ -1,0 +1,8 @@
+{
+  "id": "060-hanabi",
+  "name": "Hanabi",
+  "category": "Card-Driven & Deck-Building Hybrids",
+  "description": "Cooperative card game where you see everyone's hand except your own.",
+  "version": "1.0.0",
+  "entry": "index.html"
+}

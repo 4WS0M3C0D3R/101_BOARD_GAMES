@@ -1,0 +1,8 @@
+{
+  "id": "098-tower-of-hanoi",
+  "name": "Tower of Hanoi",
+  "category": "Word, Trivia, Social & Puzzle Boards",
+  "description": "Move stacked disks between three pegs without placing larger on smaller.",
+  "version": "1.0.0",
+  "entry": "index.html"
+}

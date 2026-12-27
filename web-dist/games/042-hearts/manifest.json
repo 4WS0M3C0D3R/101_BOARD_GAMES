@@ -1,0 +1,8 @@
+{
+  "id": "042-hearts",
+  "name": "Hearts",
+  "category": "Card-Driven & Deck-Building Hybrids",
+  "description": "Trick-taking game where you avoid hearts and the Queen of Spades.",
+  "version": "1.0.0",
+  "entry": "index.html"
+}

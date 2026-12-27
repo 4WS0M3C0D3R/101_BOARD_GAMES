@@ -1,0 +1,8 @@
+{
+  "id": "022-dominoes-all-fives",
+  "name": "Dominoes (All-Fives)",
+  "category": "Grid, Tile & Territory Control",
+  "description": "Match pips and score multiples of 5.",
+  "version": "1.0.0",
+  "entry": "index.html"
+}

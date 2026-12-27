@@ -1,0 +1,8 @@
+{
+  "id": "051-war",
+  "name": "War",
+  "category": "Card-Driven & Deck-Building Hybrids",
+  "description": "Simultaneous flip showdown with tie-breaker wars.",
+  "version": "1.0.0",
+  "entry": "index.html"
+}

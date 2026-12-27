@@ -1,0 +1,8 @@
+{
+  "id": "055-dominion-lite",
+  "name": "Dominion Lite",
+  "category": "Card-Driven & Deck-Building Hybrids",
+  "description": "Build a deck from a shared supply to buy victory cards.",
+  "version": "1.0.0",
+  "entry": "index.html"
+}

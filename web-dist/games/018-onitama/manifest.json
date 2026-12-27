@@ -1,0 +1,8 @@
+{
+  "id": "018-onitama",
+  "name": "Onitama",
+  "category": "Classic & Abstract Strategy",
+  "description": "5x5 martial arts chess using rotating movement cards.",
+  "version": "1.0.0",
+  "entry": "index.html"
+}

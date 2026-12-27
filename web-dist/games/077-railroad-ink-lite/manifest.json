@@ -1,0 +1,8 @@
+{
+  "id": "077-railroad-ink-lite",
+  "name": "Railroad Ink Lite",
+  "category": "Dice, Push-Your-Luck & Roll-and-Write",
+  "description": "Draw train tracks and highways on a 7x7 grid from rolled dice.",
+  "version": "1.0.0",
+  "entry": "index.html"
+}

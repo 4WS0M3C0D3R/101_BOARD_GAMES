@@ -1,0 +1,8 @@
+{
+  "id": "002-checkers-draughts",
+  "name": "Checkers / Draughts",
+  "category": "Classic & Abstract Strategy",
+  "description": "Standard 8x8 board with forced jumps.",
+  "version": "1.0.0",
+  "entry": "index.html"
+}

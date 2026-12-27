@@ -1,0 +1,8 @@
+{
+  "id": "082-boggle-4x4",
+  "name": "Boggle (4x4)",
+  "category": "Word, Trivia, Social & Puzzle Boards",
+  "description": "Find adjacent letter paths on a dice grid against a timer.",
+  "version": "1.0.0",
+  "entry": "index.html"
+}

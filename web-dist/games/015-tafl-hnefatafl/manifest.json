@@ -1,0 +1,8 @@
+{
+  "id": "015-tafl-hnefatafl",
+  "name": "Tafl (Hnefatafl)",
+  "category": "Classic & Abstract Strategy",
+  "description": "Viking asymmetric king-escape board.",
+  "version": "1.0.0",
+  "entry": "index.html"
+}

@@ -1,0 +1,8 @@
+{
+  "id": "053-gin-rummy",
+  "name": "Rummy (Gin Rummy)",
+  "category": "Card-Driven & Deck-Building Hybrids",
+  "description": "Form melds and knock with minimal deadwood.",
+  "version": "1.0.0",
+  "entry": "index.html"
+}

@@ -1,0 +1,8 @@
+{
+  "id": "005-connect-four",
+  "name": "Connect Four",
+  "category": "Classic & Abstract Strategy",
+  "description": "Gravity-dropped discs in a 7x6 grid.",
+  "version": "1.0.0",
+  "entry": "index.html"
+}
