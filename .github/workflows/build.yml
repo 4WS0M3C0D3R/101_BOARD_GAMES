@@ -57,8 +57,7 @@ jobs:
           KEYSTORE_B64: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
           if [ -n "$KEYSTORE_B64" ]; then
-            printf '%s' "$KEYSTORE_B64" | tr -d '
-' | base64 -d > /tmp/ci-release.jks
+            printf '%s' "$KEYSTORE_B64" | tr -d '\r\n' | base64 -d > /tmp/ci-release.jks
             echo "KEYSTORE_PATH=/tmp/ci-release.jks" >> "$GITHUB_ENV"
             echo "RESOLVED_KEYSTORE_PATH=/tmp/ci-release.jks" >> "$GITHUB_ENV"
           fi
