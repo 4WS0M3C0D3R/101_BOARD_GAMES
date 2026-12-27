@@ -1,0 +1,137 @@
+name: Build 101 Board Games (Signed Android + Cross-Platform)
+run-name: "101 Board Games CI • ${{ github.ref_name }}"
+
+on:
+  push:
+    tags: [ 'v*' ]
+  workflow_dispatch:
+
+concurrency:
+  group: board-games-101-ci
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  prepare-web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble Unified Web Bundle
+        run: |
+          rm -rf www
+          mkdir -p www
+          cp index.html games.json www/
+          cp -r games www/games
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web-launcher
+          path: www/
+
+  build-android:
+    needs: prepare-web
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: web-launcher
+          path: www
+      - name: Copy web bundle into Android assets
+        run: |
+          mkdir -p android/app/src/main/assets/www
+          rm -rf android/app/src/main/assets/www/*
+          cp -r www/* android/app/src/main/assets/www/
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Setup Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Decode signing keystore
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            printf '%s' "$KEYSTORE_B64" | tr -d '\r\n' | base64 -d > /tmp/ci-release.jks
+            echo "KEYSTORE_PATH=/tmp/ci-release.jks" >> "$GITHUB_ENV"
+            echo "RESOLVED_KEYSTORE_PATH=/tmp/ci-release.jks" >> "$GITHUB_ENV"
+          fi
+      - name: Resolve release version from tag or run
+        id: version
+        env:
+          GITHUB_REF_NAME: ${{ github.ref_name }}
+          RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          if [[ "$GITHUB_REF_NAME" == v* ]]; then
+            TAG="$GITHUB_REF_NAME"
+          else
+            TAG="v1.0.0-ci.${RUN_NUMBER}"
+          fi
+          VER="${TAG#v}"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version_name=$VER" >> "$GITHUB_ENV"
+          echo "version_code=$RUN_NUMBER" >> "$GITHUB_ENV"
+      - name: Build Signed Debug APK
+        env:
+          CI: "true"
+          KEYSTORE_PATH: /tmp/ci-release.jks
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: gradle -p android assembleDebug -PreleaseVersionName="${{ env.version_name }}" -PreleaseVersionCode="${{ env.version_code }}" --no-daemon
+      - name: Upload Signed APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: board-games-101-apk
+          path: android/app/build/outputs/apk/debug/*.apk
+      - name: Publish GitHub Release with APK
+        if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ steps.version.outputs.tag }}"
+          TAG_WITH_V="v${TAG#v}"
+          APK_SRC=$(ls android/app/build/outputs/apk/debug/*.apk | head -n 1)
+          APK_DST="Board_Games_101_${TAG_WITH_V}.apk"
+          cp "$APK_SRC" "$APK_DST"
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "$TAG" --generate-notes
+          gh release upload "$TAG" "$APK_DST" --clobber
+      - name: Clean up temporary keystore
+        if: always()
+        run: rm -f /tmp/ci-release.jks
+
+  build-desktop:
+    needs: prepare-web
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: web-launcher
+          path: www
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install Linux dependencies
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+      - name: Build Tauri Desktop App
+        run: |
+          npm install
+          npx tauri build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-launcher-${{ matrix.os }}
+          path: src-tauri/target/release/bundle/

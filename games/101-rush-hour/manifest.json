@@ -1,0 +1,8 @@
+{
+  "id": "101-rush-hour",
+  "name": "Rush Hour",
+  "category": "Word, Trivia, Social & Puzzle Boards",
+  "description": "Slide blocking vehicles on a 6x6 grid to free the red car.",
+  "version": "1.0.0",
+  "entry": "index.html"
+}

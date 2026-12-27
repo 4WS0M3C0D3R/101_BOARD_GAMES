@@ -1,0 +1,16 @@
+{
+  "name": "board-games-101-launcher",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "sync:www": "rm -rf www && mkdir -p www && cp index.html games.json www/ && cp -r games www/games"
+  },
+  "dependencies": {
+    "@capacitor/core": "^6.0.0",
+    "@capacitor/android": "^6.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.0.0",
+    "@tauri-apps/cli": "^2.0.0"
+  }
+}

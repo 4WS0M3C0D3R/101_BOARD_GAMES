@@ -1,0 +1,8 @@
+{
+  "id": "050-old-maid",
+  "name": "Old Maid",
+  "category": "Card-Driven & Deck-Building Hybrids",
+  "description": "Draw cards to shed pairs and avoid the final odd card.",
+  "version": "1.0.0",
+  "entry": "index.html"
+}

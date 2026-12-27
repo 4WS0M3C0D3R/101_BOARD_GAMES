@@ -1,0 +1,8 @@
+{
+  "id": "040-pente",
+  "name": "Pente",
+  "category": "Grid, Tile & Territory Control",
+  "description": "Line up 5 stones in a row or capture 5 pairs.",
+  "version": "1.0.0",
+  "entry": "index.html"
+}

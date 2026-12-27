@@ -1,0 +1,8 @@
+{
+  "id": "029-patchwork",
+  "name": "Patchwork",
+  "category": "Grid, Tile & Territory Control",
+  "description": "Buy and fit fabric patches onto a personal quilt grid.",
+  "version": "1.0.0",
+  "entry": "index.html"
+}

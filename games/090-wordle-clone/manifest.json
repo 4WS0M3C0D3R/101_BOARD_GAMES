@@ -1,0 +1,8 @@
+{
+  "id": "090-wordle-clone",
+  "name": "Wordle Clone",
+  "category": "Word, Trivia, Social & Puzzle Boards",
+  "description": "6-guess 5-letter deduction board.",
+  "version": "1.0.0",
+  "entry": "index.html"
+}

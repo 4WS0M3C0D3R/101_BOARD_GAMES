@@ -1,0 +1,8 @@
+{
+  "id": "058-coup",
+  "name": "Coup",
+  "category": "Card-Driven & Deck-Building Hybrids",
+  "description": "Bluff character abilities to eliminate rivals.",
+  "version": "1.0.0",
+  "entry": "index.html"
+}

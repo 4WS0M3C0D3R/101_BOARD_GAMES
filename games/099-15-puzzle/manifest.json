@@ -1,0 +1,8 @@
+{
+  "id": "099-15-puzzle",
+  "name": "15-Puzzle",
+  "category": "Word, Trivia, Social & Puzzle Boards",
+  "description": "Slide numbered tiles into order on a 4x4 grid.",
+  "version": "1.0.0",
+  "entry": "index.html"
+}

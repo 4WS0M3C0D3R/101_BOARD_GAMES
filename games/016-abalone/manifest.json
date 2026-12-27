@@ -1,0 +1,8 @@
+{
+  "id": "016-abalone",
+  "name": "Abalone",
+  "category": "Classic & Abstract Strategy",
+  "description": "Push opponent marbles off a hexagonal board.",
+  "version": "1.0.0",
+  "entry": "index.html"
+}

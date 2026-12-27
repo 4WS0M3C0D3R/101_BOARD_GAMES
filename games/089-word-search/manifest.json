@@ -1,0 +1,8 @@
+{
+  "id": "089-word-search",
+  "name": "Word Search",
+  "category": "Word, Trivia, Social & Puzzle Boards",
+  "description": "Highlight hidden words in a letter matrix.",
+  "version": "1.0.0",
+  "entry": "index.html"
+}

@@ -1,0 +1,8 @@
+{
+  "id": "094-kakuro",
+  "name": "Kakuro",
+  "category": "Word, Trivia, Social & Puzzle Boards",
+  "description": "Cross-sum number puzzle grid.",
+  "version": "1.0.0",
+  "entry": "index.html"
+}

@@ -1,0 +1,8 @@
+{
+  "id": "052-go-fish",
+  "name": "Go Fish",
+  "category": "Card-Driven & Deck-Building Hybrids",
+  "description": "Request ranks to collect sets of four.",
+  "version": "1.0.0",
+  "entry": "index.html"
+}

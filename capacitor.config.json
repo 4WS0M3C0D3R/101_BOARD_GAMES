@@ -1,0 +1,6 @@
+{
+  "appId": "com.neo.boardgames101",
+  "appName": "101 Board Games",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}

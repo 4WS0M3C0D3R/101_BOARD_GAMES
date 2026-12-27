@@ -1,0 +1,8 @@
+{
+  "id": "100-peg-solitaire",
+  "name": "Peg Solitaire",
+  "category": "Word, Trivia, Social & Puzzle Boards",
+  "description": "Jump pegs on a cross-shaped board until only one remains.",
+  "version": "1.0.0",
+  "entry": "index.html"
+}

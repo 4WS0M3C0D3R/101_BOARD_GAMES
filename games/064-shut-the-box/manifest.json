@@ -1,0 +1,8 @@
+{
+  "id": "064-shut-the-box",
+  "name": "Shut the Box",
+  "category": "Dice, Push-Your-Luck & Roll-and-Write",
+  "description": "Flip numbered tiles matching your dice roll.",
+  "version": "1.0.0",
+  "entry": "index.html"
+}

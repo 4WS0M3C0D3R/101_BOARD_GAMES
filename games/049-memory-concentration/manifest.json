@@ -1,0 +1,8 @@
+{
+  "id": "049-memory-concentration",
+  "name": "Memory / Concentration",
+  "category": "Card-Driven & Deck-Building Hybrids",
+  "description": "Flip pairs to match icons on a grid.",
+  "version": "1.0.0",
+  "entry": "index.html"
+}

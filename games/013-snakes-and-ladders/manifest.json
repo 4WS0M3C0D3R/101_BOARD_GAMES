@@ -1,0 +1,8 @@
+{
+  "id": "013-snakes-and-ladders",
+  "name": "Snakes & Ladders",
+  "category": "Classic & Abstract Strategy",
+  "description": "Automated turn-based race with custom board hazards.",
+  "version": "1.0.0",
+  "entry": "index.html"
+}

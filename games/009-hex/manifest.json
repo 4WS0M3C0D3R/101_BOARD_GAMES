@@ -1,0 +1,8 @@
+{
+  "id": "009-hex",
+  "name": "Hex",
+  "category": "Classic & Abstract Strategy",
+  "description": "Connect opposite sides of a hexagonal grid.",
+  "version": "1.0.0",
+  "entry": "index.html"
+}

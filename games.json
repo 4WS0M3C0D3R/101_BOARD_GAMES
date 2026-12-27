@@ -1,0 +1,709 @@
+[
+  {
+    "id": "001-mini-chess-5x5",
+    "name": "Mini-Chess (5x5)",
+    "category": "Classic & Abstract Strategy",
+    "description": "Fast-paced chess variant with no castling.",
+    "path": "games/001-mini-chess-5x5/index.html"
+  },
+  {
+    "id": "002-checkers-draughts",
+    "name": "Checkers / Draughts",
+    "category": "Classic & Abstract Strategy",
+    "description": "Standard 8x8 board with forced jumps.",
+    "path": "games/002-checkers-draughts/index.html"
+  },
+  {
+    "id": "003-go-9x9",
+    "name": "Go (9x9)",
+    "category": "Classic & Abstract Strategy",
+    "description": "Compact capture-and-territory Go board.",
+    "path": "games/003-go-9x9/index.html"
+  },
+  {
+    "id": "004-reversi-othello",
+    "name": "Reversi / Othello",
+    "category": "Classic & Abstract Strategy",
+    "description": "Flip-to-claim disc strategy on 8x8.",
+    "path": "games/004-reversi-othello/index.html"
+  },
+  {
+    "id": "005-connect-four",
+    "name": "Connect Four",
+    "category": "Classic & Abstract Strategy",
+    "description": "Gravity-dropped discs in a 7x6 grid.",
+    "path": "games/005-connect-four/index.html"
+  },
+  {
+    "id": "006-tic-tac-toe-ultimate",
+    "name": "Tic-Tac-Toe Ultimate",
+    "category": "Classic & Abstract Strategy",
+    "description": "9 nested 3x3 boards where your move dictates the opponent's grid.",
+    "path": "games/006-tic-tac-toe-ultimate/index.html"
+  },
+  {
+    "id": "007-mancala-kalah",
+    "name": "Mancala (Kalah)",
+    "category": "Classic & Abstract Strategy",
+    "description": "Seed-sowing pit capture game.",
+    "path": "games/007-mancala-kalah/index.html"
+  },
+  {
+    "id": "008-nine-mens-morris",
+    "name": "Nine Men's Morris",
+    "category": "Classic & Abstract Strategy",
+    "description": "Form mills to remove opponent pieces.",
+    "path": "games/008-nine-mens-morris/index.html"
+  },
+  {
+    "id": "009-hex",
+    "name": "Hex",
+    "category": "Classic & Abstract Strategy",
+    "description": "Connect opposite sides of a hexagonal grid.",
+    "path": "games/009-hex/index.html"
+  },
+  {
+    "id": "010-shogi-mini-5x5",
+    "name": "Shogi (Mini 5x5)",
+    "category": "Classic & Abstract Strategy",
+    "description": "Captured pieces can be dropped back as your own.",
+    "path": "games/010-shogi-mini-5x5/index.html"
+  },
+  {
+    "id": "011-xiangqi-half-board",
+    "name": "Xiangqi (Half-Board)",
+    "category": "Classic & Abstract Strategy",
+    "description": "Simplified Chinese chess with cannons and rivers.",
+    "path": "games/011-xiangqi-half-board/index.html"
+  },
+  {
+    "id": "012-pachisi-ludo",
+    "name": "Pachisi / Ludo",
+    "category": "Classic & Abstract Strategy",
+    "description": "Classic race-around-the-board dice game.",
+    "path": "games/012-pachisi-ludo/index.html"
+  },
+  {
+    "id": "013-snakes-and-ladders",
+    "name": "Snakes & Ladders",
+    "category": "Classic & Abstract Strategy",
+    "description": "Automated turn-based race with custom board hazards.",
+    "path": "games/013-snakes-and-ladders/index.html"
+  },
+  {
+    "id": "014-fox-and-geese",
+    "name": "Fox & Geese",
+    "category": "Classic & Abstract Strategy",
+    "description": "Asymmetric hunt game (1 fox vs. 13 geese).",
+    "path": "games/014-fox-and-geese/index.html"
+  },
+  {
+    "id": "015-tafl-hnefatafl",
+    "name": "Tafl (Hnefatafl)",
+    "category": "Classic & Abstract Strategy",
+    "description": "Viking asymmetric king-escape board.",
+    "path": "games/015-tafl-hnefatafl/index.html"
+  },
+  {
+    "id": "016-abalone",
+    "name": "Abalone",
+    "category": "Classic & Abstract Strategy",
+    "description": "Push opponent marbles off a hexagonal board.",
+    "path": "games/016-abalone/index.html"
+  },
+  {
+    "id": "017-quarto",
+    "name": "Quarto",
+    "category": "Classic & Abstract Strategy",
+    "description": "Place the piece your opponent chooses for you to line up 4 shared traits.",
+    "path": "games/017-quarto/index.html"
+  },
+  {
+    "id": "018-onitama",
+    "name": "Onitama",
+    "category": "Classic & Abstract Strategy",
+    "description": "5x5 martial arts chess using rotating movement cards.",
+    "path": "games/018-onitama/index.html"
+  },
+  {
+    "id": "019-tak",
+    "name": "Tak",
+    "category": "Classic & Abstract Strategy",
+    "description": "Build a road across a 5x5 grid using flat stones and standing walls.",
+    "path": "games/019-tak/index.html"
+  },
+  {
+    "id": "020-santorini",
+    "name": "Santorini",
+    "category": "Classic & Abstract Strategy",
+    "description": "Build 3-level towers and climb to the top to win.",
+    "path": "games/020-santorini/index.html"
+  },
+  {
+    "id": "021-carcassonne-lite",
+    "name": "Carcassonne Lite",
+    "category": "Grid, Tile & Territory Control",
+    "description": "Place terrain tiles and claim roads/cities with meeples.",
+    "path": "games/021-carcassonne-lite/index.html"
+  },
+  {
+    "id": "022-dominoes-all-fives",
+    "name": "Dominoes (All-Fives)",
+    "category": "Grid, Tile & Territory Control",
+    "description": "Match pips and score multiples of 5.",
+    "path": "games/022-dominoes-all-fives/index.html"
+  },
+  {
+    "id": "023-blokus",
+    "name": "Blokus",
+    "category": "Grid, Tile & Territory Control",
+    "description": "Fit polyomino shapes onto a shared 20x20 grid.",
+    "path": "games/023-blokus/index.html"
+  },
+  {
+    "id": "024-battleship",
+    "name": "Battleship",
+    "category": "Grid, Tile & Territory Control",
+    "description": "Hidden grid naval combat with ship placement.",
+    "path": "games/024-battleship/index.html"
+  },
+  {
+    "id": "025-minesweeper-duel",
+    "name": "Minesweeper Duel",
+    "category": "Grid, Tile & Territory Control",
+    "description": "Two-player competitive mine clearing for points.",
+    "path": "games/025-minesweeper-duel/index.html"
+  },
+  {
+    "id": "026-dots-and-boxes",
+    "name": "Dots & Boxes",
+    "category": "Grid, Tile & Territory Control",
+    "description": "Draw edges to close squares and claim extra turns.",
+    "path": "games/026-dots-and-boxes/index.html"
+  },
+  {
+    "id": "027-sprouts",
+    "name": "Sprouts",
+    "category": "Grid, Tile & Territory Control",
+    "description": "Connect nodes and draw new ones without crossing lines.",
+    "path": "games/027-sprouts/index.html"
+  },
+  {
+    "id": "028-kingdomino",
+    "name": "Kingdomino",
+    "category": "Grid, Tile & Territory Control",
+    "description": "Draft domino-style terrain tiles to build a 5x5 kingdom.",
+    "path": "games/028-kingdomino/index.html"
+  },
+  {
+    "id": "029-patchwork",
+    "name": "Patchwork",
+    "category": "Grid, Tile & Territory Control",
+    "description": "Buy and fit fabric patches onto a personal quilt grid.",
+    "path": "games/029-patchwork/index.html"
+  },
+  {
+    "id": "030-azul-lite",
+    "name": "Azul Lite",
+    "category": "Grid, Tile & Territory Control",
+    "description": "Draft colored tiles to complete patterned rows on a wall.",
+    "path": "games/030-azul-lite/index.html"
+  },
+  {
+    "id": "031-tsuro",
+    "name": "Tsuro",
+    "category": "Grid, Tile & Territory Control",
+    "description": "Lay path tiles to keep your token on the board longer than rivals.",
+    "path": "games/031-tsuro/index.html"
+  },
+  {
+    "id": "032-qwirkle",
+    "name": "Qwirkle",
+    "category": "Grid, Tile & Territory Control",
+    "description": "Line up matching colors or shapes for combo points.",
+    "path": "games/032-qwirkle/index.html"
+  },
+  {
+    "id": "033-sagrada",
+    "name": "Sagrada",
+    "category": "Grid, Tile & Territory Control",
+    "description": "Draft colored dice to fill a stained-glass window grid.",
+    "path": "games/033-sagrada/index.html"
+  },
+  {
+    "id": "034-splendor-lite",
+    "name": "Splendor Lite",
+    "category": "Grid, Tile & Territory Control",
+    "description": "Collect gems to buy development cards and attract nobles.",
+    "path": "games/034-splendor-lite/index.html"
+  },
+  {
+    "id": "035-catan-lite",
+    "name": "Catan Lite (Hex Island)",
+    "category": "Grid, Tile & Territory Control",
+    "description": "Trade resources, build roads, and settle intersections.",
+    "path": "games/035-catan-lite/index.html"
+  },
+  {
+    "id": "036-ticket-to-ride-mini",
+    "name": "Ticket to Ride Mini",
+    "category": "Grid, Tile & Territory Control",
+    "description": "Claim rail routes between cities to complete tickets.",
+    "path": "games/036-ticket-to-ride-mini/index.html"
+  },
+  {
+    "id": "037-alhambra",
+    "name": "Alhambra",
+    "category": "Grid, Tile & Territory Control",
+    "description": "Buy building tiles to expand a walled palace.",
+    "path": "games/037-alhambra/index.html"
+  },
+  {
+    "id": "038-barrage-mini",
+    "name": "Barrage Mini",
+    "category": "Grid, Tile & Territory Control",
+    "description": "Build dams and conduits on a shared slope to generate power.",
+    "path": "games/038-barrage-mini/index.html"
+  },
+  {
+    "id": "039-hexxagon",
+    "name": "Hexxagon",
+    "category": "Grid, Tile & Territory Control",
+    "description": "Clone or jump tokens on a hex board to convert neighbors.",
+    "path": "games/039-hexxagon/index.html"
+  },
+  {
+    "id": "040-pente",
+    "name": "Pente",
+    "category": "Grid, Tile & Territory Control",
+    "description": "Line up 5 stones in a row or capture 5 pairs.",
+    "path": "games/040-pente/index.html"
+  },
+  {
+    "id": "041-uno-crazy-eights",
+    "name": "Uno / Crazy Eights",
+    "category": "Card-Driven & Deck-Building Hybrids",
+    "description": "Color/number shedding with action cards.",
+    "path": "games/041-uno-crazy-eights/index.html"
+  },
+  {
+    "id": "042-hearts",
+    "name": "Hearts",
+    "category": "Card-Driven & Deck-Building Hybrids",
+    "description": "Trick-taking game where you avoid hearts and the Queen of Spades.",
+    "path": "games/042-hearts/index.html"
+  },
+  {
+    "id": "043-spades",
+    "name": "Spades",
+    "category": "Card-Driven & Deck-Building Hybrids",
+    "description": "Partnership trick-taking with bidding.",
+    "path": "games/043-spades/index.html"
+  },
+  {
+    "id": "044-blackjack-21",
+    "name": "Blackjack (21)",
+    "category": "Card-Driven & Deck-Building Hybrids",
+    "description": "Hit or stand against the dealer.",
+    "path": "games/044-blackjack-21/index.html"
+  },
+  {
+    "id": "045-texas-holdem-poker",
+    "name": "Texas Hold'em Poker",
+    "category": "Card-Driven & Deck-Building Hybrids",
+    "description": "Community card poker with AI bots.",
+    "path": "games/045-texas-holdem-poker/index.html"
+  },
+  {
+    "id": "046-solitaire-klondike",
+    "name": "Solitaire (Klondike)",
+    "category": "Card-Driven & Deck-Building Hybrids",
+    "description": "Classic single-player tableau clearing.",
+    "path": "games/046-solitaire-klondike/index.html"
+  },
+  {
+    "id": "047-spider-solitaire",
+    "name": "Spider Solitaire",
+    "category": "Card-Driven & Deck-Building Hybrids",
+    "description": "Two-suit or four-suit sequence building.",
+    "path": "games/047-spider-solitaire/index.html"
+  },
+  {
+    "id": "048-freecell",
+    "name": "FreeCell",
+    "category": "Card-Driven & Deck-Building Hybrids",
+    "description": "Open-information solitaire with 4 free cells.",
+    "path": "games/048-freecell/index.html"
+  },
+  {
+    "id": "049-memory-concentration",
+    "name": "Memory / Concentration",
+    "category": "Card-Driven & Deck-Building Hybrids",
+    "description": "Flip pairs to match icons on a grid.",
+    "path": "games/049-memory-concentration/index.html"
+  },
+  {
+    "id": "050-old-maid",
+    "name": "Old Maid",
+    "category": "Card-Driven & Deck-Building Hybrids",
+    "description": "Draw cards to shed pairs and avoid the final odd card.",
+    "path": "games/050-old-maid/index.html"
+  },
+  {
+    "id": "051-war",
+    "name": "War",
+    "category": "Card-Driven & Deck-Building Hybrids",
+    "description": "Simultaneous flip showdown with tie-breaker wars.",
+    "path": "games/051-war/index.html"
+  },
+  {
+    "id": "052-go-fish",
+    "name": "Go Fish",
+    "category": "Card-Driven & Deck-Building Hybrids",
+    "description": "Request ranks to collect sets of four.",
+    "path": "games/052-go-fish/index.html"
+  },
+  {
+    "id": "053-gin-rummy",
+    "name": "Rummy (Gin Rummy)",
+    "category": "Card-Driven & Deck-Building Hybrids",
+    "description": "Form melds and knock with minimal deadwood.",
+    "path": "games/053-gin-rummy/index.html"
+  },
+  {
+    "id": "054-cribbage",
+    "name": "Cribbage",
+    "category": "Card-Driven & Deck-Building Hybrids",
+    "description": "Count card combinations and peg along a score track.",
+    "path": "games/054-cribbage/index.html"
+  },
+  {
+    "id": "055-dominion-lite",
+    "name": "Dominion Lite",
+    "category": "Card-Driven & Deck-Building Hybrids",
+    "description": "Build a deck from a shared supply to buy victory cards.",
+    "path": "games/055-dominion-lite/index.html"
+  },
+  {
+    "id": "056-sushi-go-lite",
+    "name": "Sushi Go! Lite",
+    "category": "Card-Driven & Deck-Building Hybrids",
+    "description": "Pass-and-draft card sets for combo scoring.",
+    "path": "games/056-sushi-go-lite/index.html"
+  },
+  {
+    "id": "057-love-letter",
+    "name": "Love Letter",
+    "category": "Card-Driven & Deck-Building Hybrids",
+    "description": "Micro-deduction game with a 16-card deck.",
+    "path": "games/057-love-letter/index.html"
+  },
+  {
+    "id": "058-coup",
+    "name": "Coup",
+    "category": "Card-Driven & Deck-Building Hybrids",
+    "description": "Bluff character abilities to eliminate rivals.",
+    "path": "games/058-coup/index.html"
+  },
+  {
+    "id": "059-no-thanks",
+    "name": "No Thanks!",
+    "category": "Card-Driven & Deck-Building Hybrids",
+    "description": "Spend chips to avoid taking high-value penalty cards.",
+    "path": "games/059-no-thanks/index.html"
+  },
+  {
+    "id": "060-hanabi",
+    "name": "Hanabi",
+    "category": "Card-Driven & Deck-Building Hybrids",
+    "description": "Cooperative card game where you see everyone's hand except your own.",
+    "path": "games/060-hanabi/index.html"
+  },
+  {
+    "id": "061-yahtzee",
+    "name": "Yahtzee",
+    "category": "Dice, Push-Your-Luck & Roll-and-Write",
+    "description": "Roll 5 dice up to 3 times to fill a 13-category scorecard.",
+    "path": "games/061-yahtzee/index.html"
+  },
+  {
+    "id": "062-farkle",
+    "name": "Farkle",
+    "category": "Dice, Push-Your-Luck & Roll-and-Write",
+    "description": "Push-your-luck dice scoring with risk of busting.",
+    "path": "games/062-farkle/index.html"
+  },
+  {
+    "id": "063-liars-dice",
+    "name": "Liar's Dice",
+    "category": "Dice, Push-Your-Luck & Roll-and-Write",
+    "description": "Bid on hidden dice totals across all players.",
+    "path": "games/063-liars-dice/index.html"
+  },
+  {
+    "id": "064-shut-the-box",
+    "name": "Shut the Box",
+    "category": "Dice, Push-Your-Luck & Roll-and-Write",
+    "description": "Flip numbered tiles matching your dice roll.",
+    "path": "games/064-shut-the-box/index.html"
+  },
+  {
+    "id": "065-pig",
+    "name": "Pig",
+    "category": "Dice, Push-Your-Luck & Roll-and-Write",
+    "description": "Roll a single die to bank points, bust on a 1.",
+    "path": "games/065-pig/index.html"
+  },
+  {
+    "id": "066-qwixx",
+    "name": "Qwixx",
+    "category": "Dice, Push-Your-Luck & Roll-and-Write",
+    "description": "Cross off ascending/descending color rows from shared dice.",
+    "path": "games/066-qwixx/index.html"
+  },
+  {
+    "id": "067-yatzy-scandinavian",
+    "name": "Yatzy (Scandinavian)",
+    "category": "Dice, Push-Your-Luck & Roll-and-Write",
+    "description": "Variant with 15 categories and single/double pairs.",
+    "path": "games/067-yatzy-scandinavian/index.html"
+  },
+  {
+    "id": "068-bunco",
+    "name": "Bunco",
+    "category": "Dice, Push-Your-Luck & Roll-and-Write",
+    "description": "Fast social dice rolling in rounds for target numbers.",
+    "path": "games/068-bunco/index.html"
+  },
+  {
+    "id": "069-cant-stop",
+    "name": "Can't Stop",
+    "category": "Dice, Push-Your-Luck & Roll-and-Write",
+    "description": "Advance up to 3 runners on columns 2\u201312 without busting.",
+    "path": "games/069-cant-stop/index.html"
+  },
+  {
+    "id": "070-incan-gold-diamant",
+    "name": "Incan Gold (Diamant)",
+    "category": "Dice, Push-Your-Luck & Roll-and-Write",
+    "description": "Flip hazard/treasure cards and decide when to cash out.",
+    "path": "games/070-incan-gold-diamant/index.html"
+  },
+  {
+    "id": "071-backgammon",
+    "name": "Backgammon",
+    "category": "Dice, Push-Your-Luck & Roll-and-Write",
+    "description": "Race checkers home using dice rolls and blocking points.",
+    "path": "games/071-backgammon/index.html"
+  },
+  {
+    "id": "072-craps",
+    "name": "Craps",
+    "category": "Dice, Push-Your-Luck & Roll-and-Write",
+    "description": "Pass-line casino dice simulation.",
+    "path": "games/072-craps/index.html"
+  },
+  {
+    "id": "073-sic-bo",
+    "name": "Sic Bo",
+    "category": "Dice, Push-Your-Luck & Roll-and-Write",
+    "description": "Three-dice wagering grid.",
+    "path": "games/073-sic-bo/index.html"
+  },
+  {
+    "id": "074-chinchiro",
+    "name": "Chinchiro",
+    "category": "Dice, Push-Your-Luck & Roll-and-Write",
+    "description": "Three-dice bowl game with instant-win/loss combos.",
+    "path": "games/074-chinchiro/index.html"
+  },
+  {
+    "id": "075-zombie-dice",
+    "name": "Zombie Dice",
+    "category": "Dice, Push-Your-Luck & Roll-and-Write",
+    "description": "Roll custom brain/blast/footstep dice to push your luck.",
+    "path": "games/075-zombie-dice/index.html"
+  },
+  {
+    "id": "076-king-of-tokyo-lite",
+    "name": "King of Tokyo Lite",
+    "category": "Dice, Push-Your-Luck & Roll-and-Write",
+    "description": "Roll dice for energy, claws, heals, and victory points.",
+    "path": "games/076-king-of-tokyo-lite/index.html"
+  },
+  {
+    "id": "077-railroad-ink-lite",
+    "name": "Railroad Ink Lite",
+    "category": "Dice, Push-Your-Luck & Roll-and-Write",
+    "description": "Draw train tracks and highways on a 7x7 grid from rolled dice.",
+    "path": "games/077-railroad-ink-lite/index.html"
+  },
+  {
+    "id": "078-welcome-to-lite",
+    "name": "Welcome To... Lite",
+    "category": "Dice, Push-Your-Luck & Roll-and-Write",
+    "description": "Place house numbers into three street rows in ascending order.",
+    "path": "games/078-welcome-to-lite/index.html"
+  },
+  {
+    "id": "079-cartographers-lite",
+    "name": "Cartographers Lite",
+    "category": "Dice, Push-Your-Luck & Roll-and-Write",
+    "description": "Draw terrain shapes on a map grid to meet seasonal scoring goals.",
+    "path": "games/079-cartographers-lite/index.html"
+  },
+  {
+    "id": "080-tenzi",
+    "name": "Tenzi",
+    "category": "Dice, Push-Your-Luck & Roll-and-Write",
+    "description": "Speed race to get 10 dice showing the same number.",
+    "path": "games/080-tenzi/index.html"
+  },
+  {
+    "id": "081-scrabble-lite",
+    "name": "Scrabble Lite",
+    "category": "Word, Trivia, Social & Puzzle Boards",
+    "description": "Form words on a 15x15 multiplier grid.",
+    "path": "games/081-scrabble-lite/index.html"
+  },
+  {
+    "id": "082-boggle-4x4",
+    "name": "Boggle (4x4)",
+    "category": "Word, Trivia, Social & Puzzle Boards",
+    "description": "Find adjacent letter paths on a dice grid against a timer.",
+    "path": "games/082-boggle-4x4/index.html"
+  },
+  {
+    "id": "083-hangman",
+    "name": "Hangman",
+    "category": "Word, Trivia, Social & Puzzle Boards",
+    "description": "Guess letters before the stick figure completes.",
+    "path": "games/083-hangman/index.html"
+  },
+  {
+    "id": "084-mastermind",
+    "name": "Mastermind",
+    "category": "Word, Trivia, Social & Puzzle Boards",
+    "description": "Crack a hidden 4-color code using exact/misplaced pegs.",
+    "path": "games/084-mastermind/index.html"
+  },
+  {
+    "id": "085-sudoku-9x9",
+    "name": "Sudoku (9x9)",
+    "category": "Word, Trivia, Social & Puzzle Boards",
+    "description": "Fill rows, columns, and 3x3 boxes with 1\u20139.",
+    "path": "games/085-sudoku-9x9/index.html"
+  },
+  {
+    "id": "086-killer-sudoku",
+    "name": "Killer Sudoku",
+    "category": "Word, Trivia, Social & Puzzle Boards",
+    "description": "Sudoku with summed dotted cages.",
+    "path": "games/086-killer-sudoku/index.html"
+  },
+  {
+    "id": "087-nonogram-picross",
+    "name": "Nonogram / Picross",
+    "category": "Word, Trivia, Social & Puzzle Boards",
+    "description": "Reveal pixel art using row/column number clues.",
+    "path": "games/087-nonogram-picross/index.html"
+  },
+  {
+    "id": "088-crossword-mini-5x5",
+    "name": "Crossword Mini (5x5)",
+    "category": "Word, Trivia, Social & Puzzle Boards",
+    "description": "Compact daily clue grid.",
+    "path": "games/088-crossword-mini-5x5/index.html"
+  },
+  {
+    "id": "089-word-search",
+    "name": "Word Search",
+    "category": "Word, Trivia, Social & Puzzle Boards",
+    "description": "Highlight hidden words in a letter matrix.",
+    "path": "games/089-word-search/index.html"
+  },
+  {
+    "id": "090-wordle-clone",
+    "name": "Wordle Clone",
+    "category": "Word, Trivia, Social & Puzzle Boards",
+    "description": "6-guess 5-letter deduction board.",
+    "path": "games/090-wordle-clone/index.html"
+  },
+  {
+    "id": "091-codenames-lite",
+    "name": "Codenames Lite",
+    "category": "Word, Trivia, Social & Puzzle Boards",
+    "description": "Give one-word clues to link grid words while avoiding the assassin.",
+    "path": "games/091-codenames-lite/index.html"
+  },
+  {
+    "id": "092-dixit-lite",
+    "name": "Dixit Lite",
+    "category": "Word, Trivia, Social & Puzzle Boards",
+    "description": "Match abstract prompts to illustrated cards.",
+    "path": "games/092-dixit-lite/index.html"
+  },
+  {
+    "id": "093-battleships-solo-bimaru",
+    "name": "Battleships Solo (Bimaru)",
+    "category": "Word, Trivia, Social & Puzzle Boards",
+    "description": "Logic puzzle to place ships using row/column counts.",
+    "path": "games/093-battleships-solo-bimaru/index.html"
+  },
+  {
+    "id": "094-kakuro",
+    "name": "Kakuro",
+    "category": "Word, Trivia, Social & Puzzle Boards",
+    "description": "Cross-sum number puzzle grid.",
+    "path": "games/094-kakuro/index.html"
+  },
+  {
+    "id": "095-slitherlink",
+    "name": "Slitherlink",
+    "category": "Word, Trivia, Social & Puzzle Boards",
+    "description": "Draw a single closed loop using numbered cell clues.",
+    "path": "games/095-slitherlink/index.html"
+  },
+  {
+    "id": "096-bridges-hashiwokakero",
+    "name": "Bridges (Hashiwokakero)",
+    "category": "Word, Trivia, Social & Puzzle Boards",
+    "description": "Connect islands with 1 or 2 bridges matching each island's count.",
+    "path": "games/096-bridges-hashiwokakero/index.html"
+  },
+  {
+    "id": "097-light-up-akari",
+    "name": "Light Up (Akari)",
+    "category": "Word, Trivia, Social & Puzzle Boards",
+    "description": "Place bulbs to illuminate all white squares without shining on each other.",
+    "path": "games/097-light-up-akari/index.html"
+  },
+  {
+    "id": "098-tower-of-hanoi",
+    "name": "Tower of Hanoi",
+    "category": "Word, Trivia, Social & Puzzle Boards",
+    "description": "Move stacked disks between three pegs without placing larger on smaller.",
+    "path": "games/098-tower-of-hanoi/index.html"
+  },
+  {
+    "id": "099-15-puzzle",
+    "name": "15-Puzzle",
+    "category": "Word, Trivia, Social & Puzzle Boards",
+    "description": "Slide numbered tiles into order on a 4x4 grid.",
+    "path": "games/099-15-puzzle/index.html"
+  },
+  {
+    "id": "100-peg-solitaire",
+    "name": "Peg Solitaire",
+    "category": "Word, Trivia, Social & Puzzle Boards",
+    "description": "Jump pegs on a cross-shaped board until only one remains.",
+    "path": "games/100-peg-solitaire/index.html"
+  },
+  {
+    "id": "101-rush-hour",
+    "name": "Rush Hour",
+    "category": "Word, Trivia, Social & Puzzle Boards",
+    "description": "Slide blocking vehicles on a 6x6 grid to free the red car.",
+    "path": "games/101-rush-hour/index.html"
+  }
+]

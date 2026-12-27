@@ -1,0 +1,8 @@
+{
+  "id": "019-tak",
+  "name": "Tak",
+  "category": "Classic & Abstract Strategy",
+  "description": "Build a road across a 5x5 grid using flat stones and standing walls.",
+  "version": "1.0.0",
+  "entry": "index.html"
+}

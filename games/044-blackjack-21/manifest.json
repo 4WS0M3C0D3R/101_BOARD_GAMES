@@ -1,0 +1,8 @@
+{
+  "id": "044-blackjack-21",
+  "name": "Blackjack (21)",
+  "category": "Card-Driven & Deck-Building Hybrids",
+  "description": "Hit or stand against the dealer.",
+  "version": "1.0.0",
+  "entry": "index.html"
+}

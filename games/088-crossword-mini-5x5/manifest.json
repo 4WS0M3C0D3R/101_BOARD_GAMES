@@ -1,0 +1,8 @@
+{
+  "id": "088-crossword-mini-5x5",
+  "name": "Crossword Mini (5x5)",
+  "category": "Word, Trivia, Social & Puzzle Boards",
+  "description": "Compact daily clue grid.",
+  "version": "1.0.0",
+  "entry": "index.html"
+}

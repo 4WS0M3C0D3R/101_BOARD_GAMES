@@ -1,0 +1,8 @@
+{
+  "id": "063-liars-dice",
+  "name": "Liar's Dice",
+  "category": "Dice, Push-Your-Luck & Roll-and-Write",
+  "description": "Bid on hidden dice totals across all players.",
+  "version": "1.0.0",
+  "entry": "index.html"
+}

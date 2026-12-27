@@ -1,0 +1,8 @@
+{
+  "id": "081-scrabble-lite",
+  "name": "Scrabble Lite",
+  "category": "Word, Trivia, Social & Puzzle Boards",
+  "description": "Form words on a 15x15 multiplier grid.",
+  "version": "1.0.0",
+  "entry": "index.html"
+}

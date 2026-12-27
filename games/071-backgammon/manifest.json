@@ -1,0 +1,8 @@
+{
+  "id": "071-backgammon",
+  "name": "Backgammon",
+  "category": "Dice, Push-Your-Luck & Roll-and-Write",
+  "description": "Race checkers home using dice rolls and blocking points.",
+  "version": "1.0.0",
+  "entry": "index.html"
+}

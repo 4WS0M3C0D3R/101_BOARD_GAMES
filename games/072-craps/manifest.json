@@ -1,0 +1,8 @@
+{
+  "id": "072-craps",
+  "name": "Craps",
+  "category": "Dice, Push-Your-Luck & Roll-and-Write",
+  "description": "Pass-line casino dice simulation.",
+  "version": "1.0.0",
+  "entry": "index.html"
+}

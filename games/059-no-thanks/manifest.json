@@ -1,0 +1,8 @@
+{
+  "id": "059-no-thanks",
+  "name": "No Thanks!",
+  "category": "Card-Driven & Deck-Building Hybrids",
+  "description": "Spend chips to avoid taking high-value penalty cards.",
+  "version": "1.0.0",
+  "entry": "index.html"
+}

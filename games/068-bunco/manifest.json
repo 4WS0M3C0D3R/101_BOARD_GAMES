@@ -1,0 +1,8 @@
+{
+  "id": "068-bunco",
+  "name": "Bunco",
+  "category": "Dice, Push-Your-Luck & Roll-and-Write",
+  "description": "Fast social dice rolling in rounds for target numbers.",
+  "version": "1.0.0",
+  "entry": "index.html"
+}

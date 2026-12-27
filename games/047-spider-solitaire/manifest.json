@@ -1,0 +1,8 @@
+{
+  "id": "047-spider-solitaire",
+  "name": "Spider Solitaire",
+  "category": "Card-Driven & Deck-Building Hybrids",
+  "description": "Two-suit or four-suit sequence building.",
+  "version": "1.0.0",
+  "entry": "index.html"
+}

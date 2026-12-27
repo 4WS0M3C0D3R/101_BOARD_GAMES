@@ -1,0 +1,8 @@
+{
+  "id": "061-yahtzee",
+  "name": "Yahtzee",
+  "category": "Dice, Push-Your-Luck & Roll-and-Write",
+  "description": "Roll 5 dice up to 3 times to fill a 13-category scorecard.",
+  "version": "1.0.0",
+  "entry": "index.html"
+}

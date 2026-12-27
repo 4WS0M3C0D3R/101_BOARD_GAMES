@@ -1,0 +1,8 @@
+{
+  "id": "079-cartographers-lite",
+  "name": "Cartographers Lite",
+  "category": "Dice, Push-Your-Luck & Roll-and-Write",
+  "description": "Draw terrain shapes on a map grid to meet seasonal scoring goals.",
+  "version": "1.0.0",
+  "entry": "index.html"
+}

@@ -1,0 +1,8 @@
+{
+  "id": "086-killer-sudoku",
+  "name": "Killer Sudoku",
+  "category": "Word, Trivia, Social & Puzzle Boards",
+  "description": "Sudoku with summed dotted cages.",
+  "version": "1.0.0",
+  "entry": "index.html"
+}

@@ -1,0 +1,8 @@
+{
+  "id": "031-tsuro",
+  "name": "Tsuro",
+  "category": "Grid, Tile & Territory Control",
+  "description": "Lay path tiles to keep your token on the board longer than rivals.",
+  "version": "1.0.0",
+  "entry": "index.html"
+}

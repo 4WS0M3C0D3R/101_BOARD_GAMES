@@ -1,0 +1,8 @@
+{
+  "id": "046-solitaire-klondike",
+  "name": "Solitaire (Klondike)",
+  "category": "Card-Driven & Deck-Building Hybrids",
+  "description": "Classic single-player tableau clearing.",
+  "version": "1.0.0",
+  "entry": "index.html"
+}

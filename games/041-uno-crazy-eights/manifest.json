@@ -1,0 +1,8 @@
+{
+  "id": "041-uno-crazy-eights",
+  "name": "Uno / Crazy Eights",
+  "category": "Card-Driven & Deck-Building Hybrids",
+  "description": "Color/number shedding with action cards.",
+  "version": "1.0.0",
+  "entry": "index.html"
+}

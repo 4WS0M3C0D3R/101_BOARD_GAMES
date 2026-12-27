@@ -1,0 +1,8 @@
+{
+  "id": "084-mastermind",
+  "name": "Mastermind",
+  "category": "Word, Trivia, Social & Puzzle Boards",
+  "description": "Crack a hidden 4-color code using exact/misplaced pegs.",
+  "version": "1.0.0",
+  "entry": "index.html"
+}

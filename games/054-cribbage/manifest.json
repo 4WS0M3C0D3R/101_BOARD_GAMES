@@ -1,0 +1,8 @@
+{
+  "id": "054-cribbage",
+  "name": "Cribbage",
+  "category": "Card-Driven & Deck-Building Hybrids",
+  "description": "Count card combinations and peg along a score track.",
+  "version": "1.0.0",
+  "entry": "index.html"
+}

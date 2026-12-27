@@ -1,0 +1,8 @@
+{
+  "id": "067-yatzy-scandinavian",
+  "name": "Yatzy (Scandinavian)",
+  "category": "Dice, Push-Your-Luck & Roll-and-Write",
+  "description": "Variant with 15 categories and single/double pairs.",
+  "version": "1.0.0",
+  "entry": "index.html"
+}

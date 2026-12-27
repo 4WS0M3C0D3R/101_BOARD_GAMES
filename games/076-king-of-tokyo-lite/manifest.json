@@ -1,0 +1,8 @@
+{
+  "id": "076-king-of-tokyo-lite",
+  "name": "King of Tokyo Lite",
+  "category": "Dice, Push-Your-Luck & Roll-and-Write",
+  "description": "Roll dice for energy, claws, heals, and victory points.",
+  "version": "1.0.0",
+  "entry": "index.html"
+}

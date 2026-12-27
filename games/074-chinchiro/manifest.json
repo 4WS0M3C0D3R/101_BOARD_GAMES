@@ -1,0 +1,8 @@
+{
+  "id": "074-chinchiro",
+  "name": "Chinchiro",
+  "category": "Dice, Push-Your-Luck & Roll-and-Write",
+  "description": "Three-dice bowl game with instant-win/loss combos.",
+  "version": "1.0.0",
+  "entry": "index.html"
+}

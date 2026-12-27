@@ -1,0 +1,8 @@
+{
+  "id": "014-fox-and-geese",
+  "name": "Fox & Geese",
+  "category": "Classic & Abstract Strategy",
+  "description": "Asymmetric hunt game (1 fox vs. 13 geese).",
+  "version": "1.0.0",
+  "entry": "index.html"
+}

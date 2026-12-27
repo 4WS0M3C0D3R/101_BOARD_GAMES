@@ -1,0 +1,8 @@
+{
+  "id": "007-mancala-kalah",
+  "name": "Mancala (Kalah)",
+  "category": "Classic & Abstract Strategy",
+  "description": "Seed-sowing pit capture game.",
+  "version": "1.0.0",
+  "entry": "index.html"
+}

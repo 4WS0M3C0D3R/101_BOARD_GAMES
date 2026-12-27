@@ -1,0 +1,8 @@
+{
+  "id": "012-pachisi-ludo",
+  "name": "Pachisi / Ludo",
+  "category": "Classic & Abstract Strategy",
+  "description": "Classic race-around-the-board dice game.",
+  "version": "1.0.0",
+  "entry": "index.html"
+}

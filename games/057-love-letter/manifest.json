@@ -1,0 +1,8 @@
+{
+  "id": "057-love-letter",
+  "name": "Love Letter",
+  "category": "Card-Driven & Deck-Building Hybrids",
+  "description": "Micro-deduction game with a 16-card deck.",
+  "version": "1.0.0",
+  "entry": "index.html"
+}

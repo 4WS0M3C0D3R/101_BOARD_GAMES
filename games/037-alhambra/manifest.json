@@ -1,0 +1,8 @@
+{
+  "id": "037-alhambra",
+  "name": "Alhambra",
+  "category": "Grid, Tile & Territory Control",
+  "description": "Buy building tiles to expand a walled palace.",
+  "version": "1.0.0",
+  "entry": "index.html"
+}

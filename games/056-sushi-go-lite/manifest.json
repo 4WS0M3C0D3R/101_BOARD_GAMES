@@ -1,0 +1,8 @@
+{
+  "id": "056-sushi-go-lite",
+  "name": "Sushi Go! Lite",
+  "category": "Card-Driven & Deck-Building Hybrids",
+  "description": "Pass-and-draft card sets for combo scoring.",
+  "version": "1.0.0",
+  "entry": "index.html"
+}
