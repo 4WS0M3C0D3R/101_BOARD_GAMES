@@ -705,5 +705,13 @@
     "category": "Word, Trivia, Social & Puzzle Boards",
     "description": "Slide blocking vehicles on a 6x6 grid to free the red car.",
     "path": "games/101-rush-hour/index.html"
+  },
+  {
+    "id": "102-chess",
+    "name": "Full Chess",
+    "category": "Classic Abstract & Strategy",
+    "players": "1-2P",
+    "description": "Complete 8x8 Chess with castling, en passant, promotion, check/checkmate detection, undo, and Auto/Manual runtime seats.",
+    "path": "games/102-chess/index.html"
   }
 ]
