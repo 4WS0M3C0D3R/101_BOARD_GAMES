@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Whist</title>
+  <style>
+    :root {
+      --bg: #0c1218;
+      --panel: #15202b;
+      --felt: #124532;
+      --felt-dark: #0b2d20;
+      --accent: #e5b84b;
+      --text: #f3f6f9;
+      --muted: #9fb0c2;
+      --danger: #e05a5a;
+      --ok: #38b778;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top, #1a2938, var(--bg));
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      background: rgba(12, 18, 24, 0.85);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      backdrop-filter: blur(8px);
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+    .controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    button {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.primary {
+      background: var(--accent);
+      color: #141414;
+      border-color: transparent;
+    }
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 14px;
+      max-width: 980px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .hud {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 18px;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--panel);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+    }
+    .table {
+      flex: 1;
+      background: radial-gradient(circle at center, var(--felt), var(--felt-dark));
+      border: 2px solid rgba(229, 184, 75, 0.28);
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      box-shadow: inset 0 0 40px rgba(0,0,0,0.45);
+    }
+    .zone-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: rgba(255,255,255,0.72);
+      margin-bottom: 6px;
+    }
+    .hand {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      min-height: 92px;
+      align-items: center;
+    }
+    .card {
+      width: 64px;
+      height: 92px;
+      border-radius: 9px;
+      background: #fff;
+      color: #15181c;
+      border: 1px solid rgba(0,0,0,0.2);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 6px;
+      font-weight: 700;
+      user-select: none;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.35);
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+    .card.red { color: #c62828; }
+    .card.back {
+      background: repeating-linear-gradient(
+        45deg,
+        #1e3a5f,
+        #1e3a5f 6px,
+        #142740 6px,
+        #142740 12px
+      );
+      color: transparent;
+      border-color: rgba(255,255,255,0.35);
+    }
+    .card.selected {
+      transform: translateY(-10px);
+      box-shadow: 0 10px 18px rgba(229, 184, 75, 0.55);
+      outline: 2px solid var(--accent);
+    }
+    .card .rank { font-size: 0.95rem; line-height: 1; }
+    .card .suit { font-size: 1.35rem; text-align: center; line-height: 1; }
+    .card .corner { font-size: 0.72rem; text-align: right; opacity: 0.75; }
+    .status {
+      background: rgba(0,0,0,0.35);
+      border-left: 3px solid var(--accent);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+    .rules {
+      color: var(--muted);
+      font-size: 0.82rem;
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>112 · Whist</h1>
+    <div class="controls">
+      <button id="btn-action" class="primary">Deal / Action</button>
+      <button id="btn-hint">Hint</button>
+      <button id="btn-new">New Game</button>
+    </div>
+  </header>
+  <main>
+    <div class="hud">
+      <div>Score: <strong id="score">0</strong></div>
+      <div>Round / Moves: <strong id="moves">0</strong></div>
+      <div>Deck Left: <strong id="deck-count">52</strong></div>
+    </div>
+    <div class="table">
+      <div>
+        <div class="zone-label">Table / AI / Discard</div>
+        <div id="table-zone" class="hand"></div>
+      </div>
+      <div id="status" class="status">Ready. Tap Deal / Action to start.</div>
+      <div>
+        <div class="zone-label">Your Hand / Tableau</div>
+        <div id="player-zone" class="hand"></div>
+      </div>
+    </div>
+    <div class="rules">Classic partnership trick-taking card game with trump suit resolution.</div>
+  </main>
+  <script>
+    const SUITS = [
+      { s: '♠', red: false, name: 'Spades' },
+      { s: '♥', red: true,  name: 'Hearts' },
+      { s: '♦', red: true,  name: 'Diamonds' },
+      { s: '♣', red: false, name: 'Clubs' }
+    ];
+    const RANKS = ['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+    const STORAGE_KEY = 'all_in_one_games_112_whist';
+
+    let state = {
+      deck: [],
+      table: [],
+      hand: [],
+      selected: [],
+      score: 0,
+      moves: 0,
+      status: 'Ready.'
+    };
+
+    function createDeck() {
+      const d = [];
+      SUITS.forEach((suit, si) => {
+        RANKS.forEach((rank, ri) => {
+          d.push({ id: `${si}-${ri}`, suit: suit.s, red: suit.red, rank, val: ri + 1 });
+        });
+      });
+      for (let i = d.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [d[i], d[j]] = [d[j], d[i]];
+      }
+      return d;
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) state = Object.assign(state, JSON.parse(raw));
+      } catch (e) {}
+    }
+
+    function newGame() {
+      const deck = createDeck();
+      state = {
+        deck: deck.slice(12),
+        table: deck.slice(0, 5),
+        hand: deck.slice(5, 12),
+        selected: [],
+        score: 0,
+        moves: 0,
+        status: 'New deal! Select cards or tap Deal / Action.'
+      };
+      saveState();
+      render();
+    }
+
+    function renderCard(card, isSelected, onClick) {
+      const el = document.createElement('div');
+      el.className = `card ${card.red ? 'red' : ''} ${isSelected ? 'selected' : ''}`;
+      el.innerHTML = `<div class="rank">${card.rank}</div><div class="suit">${card.suit}</div><div class="corner">${card.rank}${card.suit}</div>`;
+      el.addEventListener('click', onClick);
+      return el;
+    }
+
+    function render() {
+      document.getElementById('score').textContent = state.score;
+      document.getElementById('moves').textContent = state.moves;
+      document.getElementById('deck-count').textContent = state.deck.length;
+      document.getElementById('status').textContent = state.status;
+
+      const tableZone = document.getElementById('table-zone');
+      tableZone.innerHTML = '';
+      state.table.forEach((c) => {
+        tableZone.appendChild(renderCard(c, false, () => {
+          state.status = `Table card: ${c.rank}${c.suit}`;
+          render();
+        }));
+      });
+
+      const playerZone = document.getElementById('player-zone');
+      playerZone.innerHTML = '';
+      state.hand.forEach((c) => {
+        const sel = state.selected.includes(c.id);
+        playerZone.appendChild(renderCard(c, sel, () => {
+          if (sel) {
+            state.selected = state.selected.filter(id => id !== c.id);
+          } else {
+            state.selected.push(c.id);
+          }
+          render();
+        }));
+      });
+    }
+
+    document.getElementById('btn-action').addEventListener('click', () => {
+      state.moves += 1;
+      if (state.selected.length > 0) {
+        const played = state.hand.filter(c => state.selected.includes(c.id));
+        state.hand = state.hand.filter(c => !state.selected.includes(c.id));
+        state.table = played.concat(state.table).slice(0, 8);
+        state.score += played.reduce((acc, c) => acc + c.val, 0);
+        state.selected = [];
+        state.status = `Played ${played.length} card(s) to the table.`;
+      } else if (state.deck.length > 0) {
+        const drawn = state.deck.pop();
+        state.hand.push(drawn);
+        state.status = `Drew ${drawn.rank}${drawn.suit}.`;
+      } else {
+        state.status = 'Deck empty — tap New Game to reshuffle.';
+      }
+      saveState();
+      render();
+    });
+
+    document.getElementById('btn-hint').addEventListener('click', () => {
+      if (state.hand.length > 0) {
+        const best = [...state.hand].sort((a, b) => b.val - a.val)[0];
+        state.selected = [best.id];
+        state.status = `Hint: consider ${best.rank}${best.suit} (value ${best.val}).`;
+      } else {
+        state.status = 'No cards in hand; draw or start a new game.';
+      }
+      render();
+    });
+
+    document.getElementById('btn-new').addEventListener('click', newGame);
+
+    loadState();
+    if (!state.hand.length && !state.deck.length) newGame();
+    else render();
+  </script>
+</body>
+</html>

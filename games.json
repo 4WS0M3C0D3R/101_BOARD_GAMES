@@ -721,5 +721,185 @@
   "players": "2-4P",
   "description": "6x6 orb-splitting Chain Reaction with cascading bursts, undo, and Auto/Manual runtime seats.",
   "path": "games/103-chain-reaction/index.html"
+  },
+  {
+    "id": "104-pyramid-solitaire",
+    "number": 104,
+    "title": "Pyramid Solitaire",
+    "category": "card-games",
+    "path": "games/104-pyramid-solitaire/index.html",
+    "description": "Match two face-up cards summing to 13 (Kings clear solo) to clear the pyramid.",
+    "offline": true
+  },
+  {
+    "id": "105-tripeaks-solitaire",
+    "number": 105,
+    "title": "TriPeaks Solitaire",
+    "category": "card-games",
+    "path": "games/105-tripeaks-solitaire/index.html",
+    "description": "Clear three interlocking peaks by playing cards one rank higher or lower than the waste pile.",
+    "offline": true
+  },
+  {
+    "id": "106-yukon-solitaire",
+    "number": 106,
+    "title": "Yukon Solitaire",
+    "category": "card-games",
+    "path": "games/106-yukon-solitaire/index.html",
+    "description": "Move face-up tableau stacks regardless of sequence to uncover all cards and build foundations.",
+    "offline": true
+  },
+  {
+    "id": "107-golf-solitaire",
+    "number": 107,
+    "title": "Golf Solitaire",
+    "category": "card-games",
+    "path": "games/107-golf-solitaire/index.html",
+    "description": "Clear all 7 tableau columns by building up or down by one rank onto the stock/waste pile.",
+    "offline": true
+  },
+  {
+    "id": "108-canfield-solitaire",
+    "number": 108,
+    "title": "Canfield Solitaire",
+    "category": "card-games",
+    "path": "games/108-canfield-solitaire/index.html",
+    "description": "Classic reserve-driven solitaire with wrap-around suit foundations and 4-card deals.",
+    "offline": true
+  },
+  {
+    "id": "109-euchre",
+    "number": 109,
+    "title": "Euchre",
+    "category": "card-games",
+    "path": "games/109-euchre/index.html",
+    "description": "Fast trick-taking card game with bower trump mechanics and AI partners.",
+    "offline": true
+  },
+  {
+    "id": "110-pinochle",
+    "number": 110,
+    "title": "Pinochle",
+    "category": "card-games",
+    "path": "games/110-pinochle/index.html",
+    "description": "Meld-and-trick card game using a 48-card pinochle deck with AI opponents.",
+    "offline": true
+  },
+  {
+    "id": "111-bridge-rubber-lite",
+    "number": 111,
+    "title": "Bridge Rubber Lite",
+    "category": "card-games",
+    "path": "games/111-bridge-rubber-lite/index.html",
+    "description": "Simplified contract/rubber bridge trick-taking experience with bidding and AI dummy.",
+    "offline": true
+  },
+  {
+    "id": "112-whist",
+    "number": 112,
+    "title": "Whist",
+    "category": "card-games",
+    "path": "games/112-whist/index.html",
+    "description": "Classic partnership trick-taking card game with trump suit resolution.",
+    "offline": true
+  },
+  {
+    "id": "113-president-scum",
+    "number": 113,
+    "title": "President (Scum)",
+    "category": "card-games",
+    "path": "games/113-president-scum/index.html",
+    "description": "Shedding card game where ranks shift dynamically based on previous round finishes.",
+    "offline": true
+  },
+  {
+    "id": "114-indian-rummy-13",
+    "number": 114,
+    "title": "Indian Rummy (13-Card)",
+    "category": "card-games",
+    "path": "games/114-indian-rummy-13/index.html",
+    "description": "Form valid pure/impure sequences and sets with 13 cards to declare and win.",
+    "offline": true
+  },
+  {
+    "id": "115-teen-patti-3-card-brag",
+    "number": 115,
+    "title": "Teen Patti (3-Card Brag)",
+    "category": "card-games",
+    "path": "games/115-teen-patti-3-card-brag/index.html",
+    "description": "Classic South Asian 3-card betting and hand-ranking game with blind & seen play.",
+    "offline": true
+  },
+  {
+    "id": "116-baccarat-punto-banco",
+    "number": 116,
+    "title": "Baccarat (Punto Banco)",
+    "category": "card-games",
+    "path": "games/116-baccarat-punto-banco/index.html",
+    "description": "Bet on Player, Banker, or Tie with third-card drawing rules and shoe tracking.",
+    "offline": true
+  },
+  {
+    "id": "117-omaha-holdem-lite",
+    "number": 117,
+    "title": "Omaha Hold'em Lite",
+    "category": "card-games",
+    "path": "games/117-omaha-holdem-lite/index.html",
+    "description": "4 hole cards, 5 community cards \u2014 must use exactly 2 hole cards and 3 board cards.",
+    "offline": true
+  },
+  {
+    "id": "118-five-card-draw",
+    "number": 118,
+    "title": "Five-Card Draw",
+    "category": "card-games",
+    "path": "games/118-five-card-draw/index.html",
+    "description": "Classic draw poker with one discard/draw round, AI opponents, and showdown.",
+    "offline": true
+  },
+  {
+    "id": "119-durak",
+    "number": 119,
+    "title": "Durak",
+    "category": "card-games",
+    "path": "games/119-durak/index.html",
+    "description": "Traditional Russian shedding & defense card game with trump attacks.",
+    "offline": true
+  },
+  {
+    "id": "120-skat-lite",
+    "number": 120,
+    "title": "Skat Lite",
+    "category": "card-games",
+    "path": "games/120-skat-lite/index.html",
+    "description": "3-player trick-taking and bidding card game with Skat talon mechanics.",
+    "offline": true
+  },
+  {
+    "id": "121-rummy-500",
+    "number": 121,
+    "title": "Rummy 500",
+    "category": "card-games",
+    "path": "games/121-rummy-500/index.html",
+    "description": "Draw from deck or discard pile, meld sets/runs, and race to 500 points.",
+    "offline": true
+  },
+  {
+    "id": "122-speed-spit",
+    "number": 122,
+    "title": "Speed (Spit)",
+    "category": "card-games",
+    "path": "games/122-speed-spit/index.html",
+    "description": "Reflex-based card shedding game against a simulated AI opponent.",
+    "offline": true
+  },
+  {
+    "id": "123-cheat-bullshit",
+    "number": 123,
+    "title": "Cheat (Bullshit)",
+    "category": "card-games",
+    "path": "games/123-cheat-bullshit/index.html",
+    "description": "Bluffing shedding game where AI opponents challenge questionable plays.",
+    "offline": true
   }
 ]
