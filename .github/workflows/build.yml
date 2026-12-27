@@ -118,6 +118,42 @@ jobs:
         with:
           name: web-launcher
           path: www
+      - name: Ensure Tauri icon.ico exists
+        shell: pwsh
+        run: |
+          $ico = "src-tauri/icons/icon.ico"
+          if (-not (Test-Path $ico)) {
+            New-Item -ItemType Directory -Force -Path "src-tauri/icons" | Out-Null
+            $srcPng = @("src-tauri/icons/icon.ico.png", "src-tauri/icons/icon.png", "src-tauri/icons/128x128.png") |
+              Where-Object { Test-Path $_ } | Select-Object -First 1
+            if (-not $srcPng) {
+              Add-Type -AssemblyName System.Drawing
+              $bmp = New-Object System.Drawing.Bitmap(256, 256)
+              $g = [System.Drawing.Graphics]::FromImage($bmp)
+              $g.Clear([System.Drawing.Color]::FromArgb(255, 56, 189, 248))
+              $g.Dispose()
+              $srcPng = "src-tauri/icons/icon.png"
+              $bmp.Save($srcPng, [System.Drawing.Imaging.ImageFormat]::Png)
+              $bmp.Dispose()
+            }
+            if (Get-Command magick -ErrorAction SilentlyContinue) {
+              magick $srcPng -define icon:auto-resize=256,128,64,48,32,24,16 $ico
+            } else {
+              Add-Type -AssemblyName System.Drawing
+              $img = [System.Drawing.Image]::FromFile((Resolve-Path $srcPng))
+              $bmp = New-Object System.Drawing.Bitmap($img, 256, 256)
+              $iconObj = [System.Drawing.Icon]::FromHandle($bmp.GetHicon())
+              $fs = [System.IO.File]::OpenWrite($ico)
+              $iconObj.Save($fs)
+              $fs.Close()
+              $iconObj.Dispose()
+              $bmp.Dispose()
+              $img.Dispose()
+            }
+          }
+          if (-not (Test-Path $ico) -or (Get-Item $ico).Length -lt 22) {
+            throw "Failed to generate valid $ico"
+          }
       - name: Sync prepared web bundle for Tauri (Unix)
         if: runner.os != 'Windows'
         run: |
@@ -142,7 +178,7 @@ jobs:
           sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
       - name: Build Tauri Desktop App
         run: |
-          npm install
+          if [ -f package-lock.json ]; then npm ci; else npm install; fi
           npx tauri build
       - uses: actions/upload-artifact@v4
         with:
