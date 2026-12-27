@@ -12,6 +12,8 @@ if [ ! -d ".git" ]; then
   echo "No .git directory found. Initializing..."
   git init -b main
   git remote add origin "https://github.com/${REPO_SLUG}.git" 2>/dev/null || git remote set-url origin "https://github.com/${REPO_SLUG}.git"
+else
+  git remote set-url origin "https://github.com/${REPO_SLUG}.git" 2>/dev/null || true
 fi
 
 if [ -f "$VERSION_FILE" ]; then
@@ -84,6 +86,7 @@ if [ "$DO_RELEASE" = true ]; then
   if [[ "$RELEASE_TAG" != v* ]]; then
     RELEASE_TAG="v${RELEASE_TAG}"
   fi
+  echo "$RELEASE_TAG" > "$VERSION_FILE"
 fi
 
 if [ "$DO_COMMIT" = true ]; then
@@ -114,7 +117,6 @@ if [ "$DO_RELEASE" = true ]; then
   echo "Creating and pushing tag: $RELEASE_TAG"
   git tag -f "$RELEASE_TAG"
   git push -f origin "$RELEASE_TAG"
-  echo "$RELEASE_TAG" > "$VERSION_FILE"
 
   if command -v gh >/dev/null 2>&1; then
     if ! gh release view "$RELEASE_TAG" --repo "$REPO_SLUG" >/dev/null 2>&1; then
