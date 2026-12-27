@@ -32,16 +32,32 @@
     </div>
   </header>
   <main id="grid" class="grid"></main>
+  <script id="fallback-games" type="application/json">[]</script>
   <script>
     let allGames = [];
+
     async function init() {
-      const res = await fetch('./games.json')
-      .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
-      .catch(() => JSON.parse(document.getElementById('fallback-games')?.textContent || '[]'))
-      .then(renderGames);
-      allGames = await res.json();
+      const grid = document.getElementById('grid');
+      try {
+        const res = await fetch('./games.json');
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        allGames = await res.json();
+      } catch (err) {
+        try {
+          const raw = document.getElementById('fallback-games')?.textContent || '[]';
+          allGames = JSON.parse(raw);
+        } catch (_) {
+          allGames = [];
+        }
+        if (!allGames.length) {
+          grid.innerHTML = `<div class="empty">Failed to load games.json (${err.message}).</div>`;
+          return;
+        }
+      }
+
       const catSelect = document.getElementById('category');
-      [...new Set(allGames.map(g => g.category))].forEach(cat => {
+      const categories = [...new Set(allGames.map(g => g.category).filter(Boolean))];
+      categories.forEach(cat => {
         const opt = document.createElement('option');
         opt.value = cat;
         opt.textContent = cat;
@@ -49,13 +65,16 @@
       });
       render();
     }
+
     function render() {
-      const q = document.getElementById('search').value.toLowerCase();
+      const q = (document.getElementById('search').value || '').toLowerCase();
       const cat = document.getElementById('category').value;
-      const filtered = allGames.filter(g =>
-        (!cat || g.category === cat) &&
-        (!q || g.name.toLowerCase().includes(q) || g.description.toLowerCase().includes(q))
-      );
+      const filtered = allGames.filter(g => {
+        const title = (g.name || g.title || '').toLowerCase();
+        const desc = (g.description || g.players || '').toLowerCase();
+        return (!cat || g.category === cat) && (!q || title.includes(q) || desc.includes(q));
+      });
+
       const grid = document.getElementById('grid');
       if (!filtered.length) {
         grid.innerHTML = '<div class="empty">No matching games found.</div>';
@@ -63,12 +82,13 @@
       }
       grid.innerHTML = filtered.map(g => `
         <a class="card" href="${g.path}">
-          <div class="cat">${g.category}</div>
-          <div class="title">${g.name}</div>
-          <div class="desc">${g.description}</div>
+          <div class="cat">${g.category || 'Board Game'}</div>
+          <div class="title">${g.name || g.title || g.id || 'Game'}</div>
+          <div class="desc">${g.description || g.players || ''}</div>
         </a>
       `).join('');
     }
+
     document.getElementById('search').addEventListener('input', render);
     document.getElementById('category').addEventListener('change', render);
     init();
