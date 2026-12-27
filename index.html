@@ -35,7 +35,10 @@
   <script>
     let allGames = [];
     async function init() {
-      const res = await fetch('games.json');
+      const res = await fetch('./games.json')
+      .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .catch(() => JSON.parse(document.getElementById('fallback-games')?.textContent || '[]'))
+      .then(renderGames);
       allGames = await res.json();
       const catSelect = document.getElementById('category');
       [...new Set(allGames.map(g => g.category))].forEach(cat => {
