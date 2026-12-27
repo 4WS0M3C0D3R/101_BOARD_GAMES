@@ -2,127 +2,326 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Mini-Chess (5x5) — 101 Board Games</title>
   <style>
-    :root { --bg:#0f172a; --panel:#1e293b; --border:#334155; --text:#f1f5f9; --muted:#94a3b8; --accent:#38bdf8; --anim-ms:260ms; }
-    * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
-    body { font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:12px; gap:10px; }
-    .bar { width:100%; max-width:540px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
-    a { color:var(--accent); text-decoration:none; font-weight:700; font-size:0.92rem; }
-    button { background:var(--panel); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:7px 11px; font-weight:600; font-size:0.84rem; cursor:pointer; }
-    button.primary { background:var(--accent); color:#0f172a; border-color:var(--accent); }
-    .hud, .card { width:100%; max-width:540px; background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:12px; }
-    .hud { display:flex; justify-content:space-between; align-items:center; gap:10px; }
-    .muted { color:var(--muted); font-size:0.8rem; }
-    .board { display:grid; gap:4px; width:100%; max-width:460px; margin:0 auto; aspect-ratio:1/1; }
-    .disc-cell { border-radius:50%; background:var(--bg); border:2px solid #1d4ed8; cursor:pointer; }
-    .disc-cell.p1 { background:#ef4444; } .disc-cell.p2 { background:#eab308; }
-    .sq { border-radius:4px; border:1px solid var(--border); cursor:pointer; font-size:1.1rem; }
-    .sq.l { background:#cbd5e1; } .sq.d { background:#334155; } .sq.sel { outline:3px solid var(--accent); }
-    .rev.p0 { background:#047857; } .rev.p1 { background:#0f172a; } .rev.p2 { background:#f8fafc; }
-    .snk { background:var(--bg); border:1px solid var(--border); border-radius:4px; font-size:0.6rem; padding:2px; display:flex; flex-direction:column; justify-content:space-between; }
-    .tile, .puz, .hex-cell { background:var(--bg); border:1px solid var(--border); border-radius:8px; color:var(--text); font-weight:700; cursor:pointer; }
-    .tile.empty { visibility:hidden; }
-    .puz.on { background:#38bdf8; color:#0f172a; }
-    .hex-cell.p1 { background:#0284c7; color:#fff; } .hex-cell.p2 { background:#d97706; color:#fff; } .hex-cell.p3 { background:#16a34a; color:#fff; } .hex-cell.p4 { background:#9333ea; color:#fff; }
-    .wcell { display:flex; align-items:center; justify-content:center; border:1px solid var(--border); border-radius:6px; font-weight:800; font-size:1.2rem; background:var(--bg); }
-    .wcell.hit { background:#16a34a; } .wcell.near { background:#ca8a04; } .wcell.miss { background:#334155; }
-    .peg { background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:8px; display:flex; flex-direction:column-reverse; align-items:center; gap:6px; cursor:pointer; }
-    .peg-lbl { font-size:0.75rem; color:var(--muted); margin-top:auto; }
-    .disk { width:82%; height:24px; border-radius:6px; background:var(--accent); color:#0f172a; display:flex; align-items:center; justify-content:center; font-weight:800; }
-    .disk.d2 { width:64%; background:#f59e0b; } .disk.d1 { width:46%; background:#22c55e; }
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --light: #cbd5e1;
+      --dark: #334155;
+      --move: rgba(56, 189, 248, 0.35);
+      --capture: rgba(239, 68, 68, 0.45);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: system-ui, -apple-system, "Noto Sans Symbols 2", "Segoe UI Symbol", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: max(14px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+      gap: 10px;
+    }
+    .bar, .hud, .card { width: 100%; max-width: 540px; }
+    .bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    a { color: var(--accent); text-decoration: none; font-weight: 700; font-size: 0.92rem; }
+    button {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-weight: 600;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+    button.primary { background: var(--accent); color: #0f172a; border-color: var(--accent); }
+    .hud, .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .hud { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .muted { color: var(--muted); font-size: 0.8rem; }
+    .board {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+      width: 100%;
+      max-width: 460px;
+      margin: 0 auto;
+      aspect-ratio: 1 / 1;
+    }
+    .sq {
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(1.5rem, 7vw, 2.5rem);
+      line-height: 1;
+      cursor: pointer;
+      user-select: none;
+      position: relative;
+    }
+    .sq.l { background: var(--light); }
+    .sq.d { background: var(--dark); }
+    .sq.piece-w { color: #ffffff; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85); }
+    .sq.piece-b { color: #0f172a; text-shadow: 0 1px 1px rgba(255, 255, 255, 0.35); }
+    .sq.sel { outline: 3px solid var(--accent); z-index: 2; }
+    .sq.move::after {
+      content: "";
+      width: 28%;
+      height: 28%;
+      border-radius: 50%;
+      background: var(--move);
+      border: 2px solid var(--accent);
+    }
+    .sq.cap { box-shadow: inset 0 0 0 3px #ef4444; background: var(--capture); }
   </style>
 </head>
 <body data-game-id="001-mini-chess-5x5">
   <div class="bar">
     <a href="../../index.html">← Launcher</a>
     <div style="display:flex;gap:6px;flex-wrap:wrap;">
-      <button class="primary" id="actionBtn">Roll / Action</button>
+      <button class="primary" id="actionBtn">Hint / AI Move</button>
       <button id="resetBtn">Reset</button>
     </div>
   </div>
   <div class="hud">
     <div>
       <strong id="status">Mini-Chess (5x5)</strong>
-      <div class="muted">Classic & Abstract Strategy — Fast-paced chess variant with no castling.</div>
+      <div class="muted">Fast-paced 5×5 chess — no castling, no en passant.</div>
     </div>
-    <div class="muted" id="score">0</div>
+    <div class="muted" id="score">W:6 · B:6</div>
   </div>
   <div class="card">
     <div id="board" class="board"></div>
   </div>
   <script>
-    
-        const gid = "001-mini-chess-5x5";
-        const boardEl = document.getElementById('board');
-        const statusEl = document.getElementById('status');
-        const scoreEl = document.getElementById('score');
-        let cells=[], scores=[0,0,0,0], turn=0, round=1, aiTimer=null;
-        function getRt(){ return window.__GAME_RUNTIME_CONFIG__ || { players:2, activeSeats:['manual','auto'], aiDelayMs:320 }; }
-        function clearAi(){ if(aiTimer){ clearTimeout(aiTimer); aiTimer=null; } }
-        function initGame(){
-          clearAi();
-          const N = gid.includes('20x20') ? 8 : 7;
-          cells = Array.from({length:N*N}, ()=>0);
-          scores=[0,0,0,0]; turn=0; round=1;
-          render(); scheduleAi();
+    const N = 5;
+    const GLYPHS = {
+      wK: "♔", wQ: "♕", wR: "♖", wB: "♗", wN: "♘", wP: "♙",
+      bK: "♚", bQ: "♛", bR: "♜", bB: "♝", bN: "♞", bP: "♟"
+    };
+    const boardEl = document.getElementById("board");
+    const statusEl = document.getElementById("status");
+    const scoreEl = document.getElementById("score");
+
+    let board = [];
+    let turn = "w"; // 'w' = P1, 'b' = P2
+    let selected = null;
+    let legalTargets = [];
+    let gameOver = false;
+    let aiTimer = null;
+
+    function getRt() {
+      return window.__GAME_RUNTIME_CONFIG__ || { players: 2, activeSeats: ["manual", "manual"], aiDelayMs: 350 };
+    }
+    function clearAi() {
+      if (aiTimer) { clearTimeout(aiTimer); aiTimer = null; }
+    }
+    function inBounds(r, c) {
+      return r >= 0 && r < N && c >= 0 && c < N;
+    }
+
+    function initGame() {
+      clearAi();
+      board = Array.from({ length: N }, () => Array(N).fill(null));
+      board[0] = ["bR", "bN", "bB", "bQ", "bK"];
+      board[1] = ["bP", null, null, null, null];
+      board[3] = [null, null, null, null, "wP"];
+      board[4] = ["wR", "wN", "wB", "wQ", "wK"];
+      turn = "w";
+      selected = null;
+      legalTargets = [];
+      gameOver = false;
+      render();
+      scheduleAi();
+    }
+
+    function getPseudoMoves(r, c, state = board) {
+      const piece = state[r][c];
+      if (!piece) return [];
+      const color = piece[0];
+      const type = piece[1];
+      const moves = [];
+
+      const addRay = (dirs) => {
+        for (const [dr, dc] of dirs) {
+          let nr = r + dr, nc = c + dc;
+          while (inBounds(nr, nc)) {
+            const target = state[nr][nc];
+            if (!target) {
+              moves.push([nr, nc]);
+            } else {
+              if (target[0] !== color) moves.push([nr, nc]);
+              break;
+            }
+            nr += dr; nc += dc;
+          }
         }
-        function stepTurn(idx){
-          const rt=getRt(), pCount=Math.min(4,Math.max(1,rt.players||2));
-          const N = Math.sqrt(cells.length);
-          const owner = (turn % pCount) + 1;
-          cells[idx] = owner;
-          const r=Math.floor(idx/N), c=idx%N;
-          for(const [dr,dc] of [[-1,0],[1,0],[0,-1],[0,1]]){
-            const nr=r+dr,nc=c+dc;
-            if(nr>=0&&nr<N&&nc>=0&&nc<N){
-              const ni=nr*N+nc;
-              if(cells[ni] && cells[ni]!==owner && (round%2===0)) cells[ni]=owner;
+      };
+
+      if (type === "P") {
+        const dir = color === "w" ? -1 : 1;
+        if (inBounds(r + dir, c) && !state[r + dir][c]) moves.push([r + dir, c]);
+        for (const dc of [-1, 1]) {
+          const nr = r + dir, nc = c + dc;
+          if (inBounds(nr, nc) && state[nr][nc] && state[nr][nc][0] !== color) {
+            moves.push([nr, nc]);
+          }
+        }
+      } else if (type === "N") {
+        for (const [dr, dc] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]) {
+          const nr = r + dr, nc = c + dc;
+          if (inBounds(nr, nc) && (!state[nr][nc] || state[nr][nc][0] !== color)) moves.push([nr, nc]);
+        }
+      } else if (type === "B") {
+        addRay([[-1,-1],[-1,1],[1,-1],[1,1]]);
+      } else if (type === "R") {
+        addRay([[-1,0],[1,0],[0,-1],[0,1]]);
+      } else if (type === "Q") {
+        addRay([[-1,-1],[-1,1],[1,-1],[1,1],[-1,0],[1,0],[0,-1],[0,1]]);
+      } else if (type === "K") {
+        for (const dr of [-1, 0, 1]) {
+          for (const dc of [-1, 0, 1]) {
+            if (!dr && !dc) continue;
+            const nr = r + dr, nc = c + dc;
+            if (inBounds(nr, nc) && (!state[nr][nc] || state[nr][nc][0] !== color)) moves.push([nr, nc]);
+          }
+        }
+      }
+      return moves;
+    }
+
+    function applyMove(r1, c1, r2, c2) {
+      const piece = board[r1][c1];
+      const captured = board[r2][c2];
+      board[r2][c2] = piece;
+      board[r1][c1] = null;
+
+      if (piece === "wP" && r2 === 0) board[r2][c2] = "wQ";
+      if (piece === "bP" && r2 === N - 1) board[r2][c2] = "bQ";
+
+      selected = null;
+      legalTargets = [];
+
+      if (captured && captured[1] === "K") {
+        gameOver = true;
+        statusEl.textContent = (turn === "w" ? "White (P1)" : "Black (P2)") + " wins by King capture!";
+        render();
+        return;
+      }
+
+      turn = turn === "w" ? "b" : "w";
+      render();
+      scheduleAi();
+    }
+
+    function allMovesFor(color) {
+      const list = [];
+      for (let r = 0; r < N; r++) {
+        for (let c = 0; c < N; c++) {
+          if (board[r][c] && board[r][c][0] === color) {
+            for (const [tr, tc] of getPseudoMoves(r, c)) {
+              list.push([r, c, tr, tc]);
             }
           }
-          for(let p=0;p<4;p++) scores[p]=cells.filter(x=>x===p+1).length;
-          round++; turn=(turn+1)%pCount;
-          render(); scheduleAi();
         }
-        function scheduleAi(){
-          clearAi();
-          const rt=getRt(), pCount=Math.min(4,Math.max(1,rt.players||2));
-          const seat=(rt.activeSeats&&rt.activeSeats[turn])||'manual';
-          const empty=cells.map((v,i)=>v===0?i:-1).filter(i=>i>=0);
-          if(seat==='auto' && empty.length){
-            aiTimer=setTimeout(()=>stepTurn(empty[Math.floor(Math.random()*empty.length)]), rt.aiDelayMs ?? 320);
-          }
+      }
+      return list;
+    }
+
+    function scheduleAi() {
+      clearAi();
+      if (gameOver) return;
+      const rt = getRt();
+      const seatIdx = turn === "w" ? 0 : 1;
+      const seat = (rt.activeSeats && rt.activeSeats[seatIdx]) || "manual";
+      if (seat === "auto") {
+        const moves = allMovesFor(turn);
+        if (!moves.length) { gameOver = true; render(); return; }
+        aiTimer = setTimeout(() => {
+          const capMoves = moves.filter(([,,tr,tc]) => board[tr][tc]);
+          const pool = capMoves.length ? capMoves : moves;
+          const [r1, c1, r2, c2] = pool[Math.floor(Math.random() * pool.length)];
+          applyMove(r1, c1, r2, c2);
+        }, rt.aiDelayMs ?? 350);
+      }
+    }
+
+    function render() {
+      boardEl.innerHTML = "";
+      let wCount = 0, bCount = 0;
+
+      for (let r = 0; r < N; r++) {
+        for (let c = 0; c < N; c++) {
+          const piece = board[r][c];
+          if (piece) piece[0] === "w" ? wCount++ : bCount++;
+
+          const btn = document.createElement("button");
+          const isLight = (r + c) % 2 === 0;
+          const isSel = selected && selected[0] === r && selected[1] === c;
+          const isTarget = legalTargets.some(([tr, tc]) => tr === r && tc === c);
+          const isCap = isTarget && !!piece;
+
+          btn.className = "sq " + (isLight ? "l" : "d") +
+            (piece ? (piece[0] === "w" ? " piece-w" : " piece-b") : "") +
+            (isSel ? " sel" : "") +
+            (isTarget && !isCap ? " move" : "") +
+            (isCap ? " cap" : "");
+
+          btn.textContent = piece ? GLYPHS[piece] : "";
+          btn.onclick = () => onSquareClick(r, c);
+          boardEl.appendChild(btn);
         }
-        function render(){
-          const rt=getRt(), pCount=Math.min(4,Math.max(1,rt.players||2));
-          const N = Math.sqrt(cells.length);
-          boardEl.style.gridTemplateColumns='repeat('+N+',1fr)'; boardEl.innerHTML='';
-          scoreEl.textContent=Array.from({length:pCount},(_,i)=>'P'+(i+1)+':'+scores[i]).join(' · ');
-          const empty=cells.filter(x=>x===0).length;
-          const seat=(rt.activeSeats&&rt.activeSeats[turn])||'manual';
-          statusEl.textContent = empty===0 ? 'Game Over' : 'Round '+round+' · P'+(turn+1)+' ('+(seat==='auto'?'Auto':'Manual')+')';
-          const glyphs=['·','◆','◇','▲','△'];
-          cells.forEach((v,i)=>{
-            const b=document.createElement('button');
-            b.className='hex-cell p'+v;
-            b.textContent = glyphs[v]||'·';
-            b.onclick=()=>{ if(v===0) stepTurn(i); };
-            boardEl.appendChild(b);
-          });
-        }
-        document.getElementById('actionBtn').onclick=()=>{
-          const rt=getRt(), pCount=Math.min(4,Math.max(1,rt.players||2));
-          const d1=Math.floor(Math.random()*6)+1, d2=Math.floor(Math.random()*6)+1;
-          scores[turn%pCount]+= (d1+d2)%3===0 ? 2 : 0;
-          statusEl.textContent='Rolled '+d1+' + '+d2+' · P'+((turn%pCount)+1);
-          render();
-        };
-        document.getElementById('resetBtn').onclick=initGame;
-        window.addEventListener('game:reset', initGame);
-        window.addEventListener('game:config', ()=>{ render(); scheduleAi(); });
-        initGame();
-        
+      }
+
+      scoreEl.textContent = `W:${wCount} · B:${bCount}`;
+      if (!gameOver) {
+        const rt = getRt();
+        const seat = (rt.activeSeats && rt.activeSeats[turn === "w" ? 0 : 1]) || "manual";
+        statusEl.textContent = `${turn === "w" ? "White (P1)" : "Black (P2)"} · ${seat === "auto" ? "Auto" : "Manual"}`;
+      }
+    }
+
+    function onSquareClick(r, c) {
+      if (gameOver) return;
+      if (selected && legalTargets.some(([tr, tc]) => tr === r && tc === c)) {
+        applyMove(selected[0], selected[1], r, c);
+        return;
+      }
+      const piece = board[r][c];
+      if (piece && piece[0] === turn) {
+        selected = [r, c];
+        legalTargets = getPseudoMoves(r, c);
+      } else {
+        selected = null;
+        legalTargets = [];
+      }
+      render();
+    }
+
+    document.getElementById("actionBtn").onclick = () => {
+      if (gameOver) return;
+      const moves = allMovesFor(turn);
+      if (!moves.length) return;
+      const [r1, c1, r2, c2] = moves[Math.floor(Math.random() * moves.length)];
+      applyMove(r1, c1, r2, c2);
+    };
+    document.getElementById("resetBtn").onclick = initGame;
+    window.addEventListener("game:reset", initGame);
+    window.addEventListener("game:config", () => { render(); scheduleAi(); });
+    initGame();
   </script>
   <script src="../../assets/runtime-controls.js"></script>
 </body>
