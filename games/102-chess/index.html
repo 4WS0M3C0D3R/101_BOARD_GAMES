@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Full Chess — 102 Board Games</title>
+  <title>Full Chess — ALL IN ONE GAMES</title>
   <style>
     :root {
       --bg:#0f172a;
@@ -32,6 +32,18 @@
       gap:10px;
     }
     .bar { width:100%; max-width:540px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
+    .bar button {
+      min-width:34px;
+      height:32px;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      font-size:0.95rem;
+      line-height:1;
+      user-select:none;
+      -webkit-user-select:none;
+      -webkit-touch-callout:none;
+    }
     a { color:var(--accent); text-decoration:none; font-weight:700; font-size:0.92rem; }
     button { background:var(--panel); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:7px 10px; font-weight:600; font-size:0.82rem; cursor:pointer; transition:border-color 140ms ease, background 140ms ease, opacity 140ms ease; }
     button:hover:not(:disabled) { border-color:var(--accent); }
@@ -41,6 +53,29 @@
     button:disabled, select:disabled, input:disabled { opacity:0.45; cursor:not-allowed; }
     .hud, .card { width:100%; max-width:540px; background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:12px; }
     .hud { display:flex; flex-direction:column; gap:8px; }
+    .hud-toggle, .hud-toggle-btn { display:none; }
+    .board-hud-bar {
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+      margin-bottom:8px;
+      padding-bottom:8px;
+      border-bottom:1px solid rgba(51,65,85,0.65);
+      font-size:0.76rem;
+    }
+    .hud-bar-top {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:8px;
+    }
+    .board-hud-btn {
+      padding:4px 9px;
+      font-size:0.75rem;
+      background:rgba(15,23,42,0.75);
+    }
+    .hud-body { display:flex; flex-direction:column; gap:8px; }
+    .hud.collapsed .hud-body { display:none; }
     .hud-top { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; }
     .eval-col { text-align:right; font-size:0.8rem; color:var(--muted); white-space:nowrap; }
     .points-row { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; font-size:0.8rem; background:rgba(15,23,42,0.5); border:1px solid var(--border); border-radius:8px; padding:6px 10px; }
@@ -137,6 +172,7 @@
       font-size:0.72rem;
       color:var(--muted);
       user-select:none;
+      text-transform: uppercase;
     }
     .board-wrap.theme-3d {
       perspective:900px;
@@ -345,6 +381,9 @@
     .piece-tooltip.show { display:block; }
     .piece-tooltip span { color:var(--muted); font-weight:500; margin-left:4px; }
     .meta { width:100%; max-width:540px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; font-size:0.82rem; color:var(--muted); }
+    .capture-transport { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+    .step-controls { display:inline-flex; align-items:center; gap:4px; }
+    .step-controls button { padding:3px 7px; font-size:0.75rem; line-height:1.1; }
     .seat-controls { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
     .seat-controls button { padding:4px 8px; font-size:0.78rem; }
     .moves {
@@ -505,16 +544,18 @@
   <div class="bar">
     <a href="../../index.html">← Launcher</a>
     <div style="display:flex;gap:6px;flex-wrap:wrap;">
-      <button class="primary" id="playPauseBtn">Start</button>
-      <button id="flipBtn">Flip</button>
-      <button id="mode3dBtn">3D: Off</button>
-      <button class="active" id="hintsBtn">Hints: On</button>
-      <button id="undoBtn">Undo</button>
-      <button id="pgnBtn">Copy PGN</button>
-      <button id="resetBtn">New</button>
+      <button type="button" class="primary" id="playPauseBtn" data-tooltip="Start game" aria-label="Start game">▶</button>
+      <button type="button" id="flipBtn" data-tooltip="Flip board" aria-label="Flip board">⇅</button>
+      <button type="button" id="mode3dBtn" data-tooltip="Switch to 3D view" aria-label="Switch to 3D view">🧊</button>
+      <button type="button" class="active" id="hintsBtn" data-tooltip="Hints: On" aria-label="Hints: On">💡</button>
+      <button type="button" id="undoBtn" data-tooltip="Undo move" aria-label="Undo move">↶</button>
+      <button type="button" id="redoBtn" data-tooltip="Redo move" aria-label="Redo move" disabled>↷</button>
+      <button type="button" id="pgnBtn" data-tooltip="Copy PGN" aria-label="Copy PGN">📋</button>
+      <button type="button" id="resetBtn" data-tooltip="New game" aria-label="New game">⟳</button>
+      <button type="button" id="fullscreenBtn" data-tooltip="Toggle fullscreen" aria-label="Toggle fullscreen">⛶</button>
     </div>
   </div>
-  <div class="hud">
+  <div class="hud" id="hudBox">
     <div class="hud-top">
       <div>
         <strong id="status">White to move</strong>
@@ -525,95 +566,103 @@
         <div id="phaseLbl">Opening</div>
       </div>
     </div>
-    <div class="points-row">
-      <span id="pointsInfo">Points — W: 0 · B: 0</span>
-      <div class="clocks">
-        <span class="clock active" id="wClock">W 10:00</span>
-        <span class="clock" id="bClock">B 10:00</span>
+    <div class="hud-body" id="hudBody">
+<div class="ai-row">
+        <label for="aiLevelRange">AI: <strong id="aiLevelVal">0</strong>/100</label>
+        <input id="aiLevelRange" type="range" min="0" max="100" step="1" value="0" />
+        <select id="timeCtrl" aria-label="Time control">
+          <option value="0">No Clock</option>
+          <option value="180">3 min</option>
+          <option value="300">5 min</option>
+          <option value="600" selected>10 min</option>
+        </select>
       </div>
+      <div class="prefs-row">
+        <label>Board:
+          <select id="boardTheme">
+            <option value="slate" selected>Slate</option>
+            <option value="classic">Classic Green</option>
+            <option value="wood">Classic Wood</option>
+            <option value="walnut">Dark Walnut</option>
+            <option value="ocean">Ocean Blue</option>
+            <option value="marble">Marble</option>
+            <option value="rose">Coral / Rose</option>
+            <option value="midnight">Midnight</option>
+            <option value="glass">Glass Frost</option>
+            <option value="woodgrain">Wood Grain (Oak)</option>
+            <option value="board3d">3D Perspective</option>
+            <option value="emerald-marble">Emerald Marble</option>
+            <option value="royal-purple">Royal Purple</option>
+            <option value="cyber">Cyber Grid</option>
+          </select>
+        </label>
+        <label>Pieces:
+          <select id="pieceStyle">
+            <option value="svg" selected>Staunton SVG</option>
+            <option value="ivory">Ivory &amp; Gold</option>
+            <option value="neon">Neon Cyan/Amber</option>
+            <option value="emerald">Emerald &amp; Cream</option>
+            <option value="crimson">Crimson &amp; Silver</option>
+            <option value="minimal">Minimal Badges</option>
+            <option value="glass">Glass Crystal</option>
+            <option value="wooden">Carved Wood</option>
+            <option value="marble3d">3D Marble</option>
+            <option value="gold">Royal Gold/Obsidian</option>
+            <option value="unicode">Classic Unicode</option>
+          </select>
+        </label>
+        <label>Sound:
+          <select id="soundPack">
+            <option value="hybrid" selected>Wood + Classic Check</option>
+            <option value="wood">Wood (All)</option>
+            <option value="marble">Marble / Stone</option>
+            <option value="classic">Classic Synth</option>
+            <option value="retro">8-Bit Retro</option>
+            <option value="soft">Soft Chime</option>
+            <option value="mechanical">Mechanical Click</option>
+            <option value="mute">Muted</option>
+          </select>
+        </label>
+        <label><input type="checkbox" id="tickTockToggle" /> Tick-Tock</label>
+        <label>Pace:
+          <select id="paceCtrl">
+            <option value="250">Fast (0.25s)</option>
+            <option value="800" selected>Normal (0.8s)</option>
+            <option value="1500">Slow (1.5s)</option>
+            <option value="2500">Very Slow (2.5s)</option>
+            <option value="pause">Pause after every move</option>
+          </select>
+        </label>
+        <label>White GM:
+          <select id="gmWhiteSelect"></select>
+        </label>
+        <label>Black GM:
+          <select id="gmBlackSelect"></select>
+        </label>
+      </div>
+      <div class="history-row">
+        <label for="historicGameSelect">Historic Game:</label>
+        <select id="historicGameSelect"></select>
+        <button type="button" id="loadHistoricBtn">Load</button>
+        <button type="button" id="stepHistoricBtn" disabled>Next Move</button>
+      </div>
+      <div class="gm-banner" id="gmBanner"></div>
     </div>
-    <div class="ai-row">
-      <label for="aiLevelRange">AI: <strong id="aiLevelVal">0</strong>/100</label>
-      <input id="aiLevelRange" type="range" min="0" max="100" step="1" value="0" />
-      <select id="timeCtrl" aria-label="Time control">
-        <option value="0">No Clock</option>
-        <option value="180">3 min</option>
-        <option value="300">5 min</option>
-        <option value="600" selected>10 min</option>
-      </select>
-    </div>
-    <div class="prefs-row">
-      <label>Board:
-        <select id="boardTheme">
-          <option value="slate" selected>Slate</option>
-          <option value="classic">Classic Green</option>
-          <option value="wood">Classic Wood</option>
-          <option value="walnut">Dark Walnut</option>
-          <option value="ocean">Ocean Blue</option>
-          <option value="marble">Marble</option>
-          <option value="rose">Coral / Rose</option>
-          <option value="midnight">Midnight</option>
-          <option value="glass">Glass Frost</option>
-          <option value="woodgrain">Wood Grain (Oak)</option>
-          <option value="board3d">3D Perspective</option>
-          <option value="emerald-marble">Emerald Marble</option>
-          <option value="royal-purple">Royal Purple</option>
-          <option value="cyber">Cyber Grid</option>
-        </select>
-      </label>
-      <label>Pieces:
-        <select id="pieceStyle">
-          <option value="svg" selected>Staunton SVG</option>
-          <option value="ivory">Ivory &amp; Gold</option>
-          <option value="neon">Neon Cyan/Amber</option>
-          <option value="emerald">Emerald &amp; Cream</option>
-          <option value="crimson">Crimson &amp; Silver</option>
-          <option value="minimal">Minimal Badges</option>
-          <option value="glass">Glass Crystal</option>
-          <option value="wooden">Carved Wood</option>
-          <option value="marble3d">3D Marble</option>
-          <option value="gold">Royal Gold/Obsidian</option>
-          <option value="unicode">Classic Unicode</option>
-        </select>
-      </label>
-      <label>Sound:
-        <select id="soundPack">
-          <option value="hybrid" selected>Wood + Classic Check</option>
-          <option value="wood">Wood (All)</option>
-          <option value="marble">Marble / Stone</option>
-          <option value="classic">Classic Synth</option>
-          <option value="retro">8-Bit Retro</option>
-          <option value="soft">Soft Chime</option>
-          <option value="mechanical">Mechanical Click</option>
-          <option value="mute">Muted</option>
-        </select>
-      </label>
-      <label>Pace:
-        <select id="paceCtrl">
-          <option value="250">Fast (0.25s)</option>
-          <option value="800" selected>Normal (0.8s)</option>
-          <option value="1500">Slow (1.5s)</option>
-          <option value="2500">Very Slow (2.5s)</option>
-          <option value="pause">Pause after every move</option>
-        </select>
-      </label>
-      <label>White GM:
-        <select id="gmWhiteSelect"></select>
-      </label>
-      <label>Black GM:
-        <select id="gmBlackSelect"></select>
-      </label>
-    </div>
-    <div class="history-row">
-      <label for="historicGameSelect">Historic Game:</label>
-      <select id="historicGameSelect"></select>
-      <button type="button" id="loadHistoricBtn">Load</button>
-      <button type="button" id="stepHistoricBtn" disabled>Next Move</button>
-    </div>
-    <div class="gm-banner" id="gmBanner"></div>
-    <div class="hint-box" id="textHint"></div>
   </div>
-  <div class="card">
+    <div class="board-hud-bar">
+      <div class="hud-bar-top">
+        <span class="muted" id="boardHudLabel">Controls expanded</span>
+        <button type="button" class="board-hud-btn" id="toggleHudBtn" aria-expanded="true">Hide Controls</button>
+      </div>
+      <div class="points-row">
+        <span id="pointsInfo">Points — W: 0 · B: 0</span>
+        <div class="clocks">
+          <span class="clock active" id="wClock">W 10:00</span>
+          <span class="clock" id="bClock">B 10:00</span>
+        </div>
+      </div>
+      <div class="hint-box pinned-hint" id="textHint"></div>
+    </div>
     <div class="eval-bar" title="Evaluation bar (White vs Black)"><div class="eval-fill" id="evalFill"></div></div>
     <div class="replay-banner" id="replayBanner">
       <span id="replayLabel">Viewing Move #1 (read-only preview)</span>
@@ -639,7 +688,15 @@
     </div>
   </div>
   <div class="meta">
-    <span id="captures">Captures: —</span>
+    <div class="capture-transport">
+      <span id="captures">Captures: —</span>
+      <div class="step-controls" id="stepControls" aria-label="Replay step controls">
+        <button type="button" id="stepStartBtn" title="Jump to start">⏮</button>
+        <button type="button" id="stepBackBtn" title="Step reverse">◀</button>
+        <button type="button" id="stepFwdBtn" title="Step forward / Auto-step">▶</button>
+        <button type="button" id="stepEndBtn" title="Jump to latest">⏭</button>
+      </div>
+    </div>
     <div class="seat-controls">
       <span id="seatInfo">Seats: P1(W) manual · P2(B) auto</span>
       <button type="button" id="p1SeatBtn">P1: Manual</button>
@@ -843,6 +900,9 @@
       const boardEl = document.getElementById('board');
       const pathOverlayEl = document.getElementById('pathOverlay');
       const boardWrap2dEl = document.getElementById('boardWrap2d');
+      const hudBoxEl = document.getElementById('hudBox');
+      const toggleHudBtn = document.getElementById('toggleHudBtn');
+      const boardHudLabelEl = document.getElementById('boardHudLabel');
       const statusEl = document.getElementById('status');
       const materialEl = document.getElementById('material');
       const phaseLblEl = document.getElementById('phaseLbl');
@@ -853,6 +913,7 @@
       const boardThemeEl = document.getElementById('boardTheme');
       const pieceStyleEl = document.getElementById('pieceStyle');
       const soundPackEl = document.getElementById('soundPack');
+      const tickTockToggleEl = document.getElementById('tickTockToggle');
       const paceCtrlEl = document.getElementById('paceCtrl');
       const gmWhiteSelectEl = document.getElementById('gmWhiteSelect');
       const gmBlackSelectEl = document.getElementById('gmBlackSelect');
@@ -864,6 +925,11 @@
       const replayBannerEl = document.getElementById('replayBanner');
       const replayLabelEl = document.getElementById('replayLabel');
       const returnLiveBtn = document.getElementById('returnLiveBtn');
+
+      const stepStartBtn = document.getElementById('stepStartBtn');
+      const stepBackBtn  = document.getElementById('stepBackBtn');
+      const stepFwdBtn   = document.getElementById('stepFwdBtn');
+      const stepEndBtn   = document.getElementById('stepEndBtn');
 
       let is3dMode = false;
       let rotX = 44, rotZ = 0, zoom3d = 1.0;
@@ -990,6 +1056,7 @@
       const hintsBtn = document.getElementById('hintsBtn');
       const pgnBtn = document.getElementById('pgnBtn');
       const undoBtn = document.getElementById('undoBtn');
+      const redoBtn = document.getElementById('redoBtn');
       const exportTxtBtn = document.getElementById('exportTxtBtn');
       const exportJsonBtn = document.getElementById('exportJsonBtn');
       const exportCsvBtn = document.getElementById('exportCsvBtn');
@@ -998,8 +1065,7 @@
       const promoModalEl = document.getElementById('promoModal');
       const promoGridEl = document.getElementById('promoGrid');
       const tooltipEl = document.getElementById('pieceTooltip');
-
-      let game, history = [], selected = null, legalMoves = [], flipped = false, aiTimer = null;
+      let game, history = [], redoStack = [], redoThoughtLog = [], selected = null, legalMoves = [], flipped = false, aiTimer = null;
       let textHintsEnabled = true;
       let isPaused = true;
       let clockTimer = null;
@@ -1008,12 +1074,28 @@
       let pendingPromo = null;
       let audioCtx = null;
       let pendingSoundTimers = [];
+      let tickTockTimer = null;
+      let tickToggle = false;
+      let replayTimer = null;
+      let hudCollapsed = false;
+      let hudAutoFoldedForGame = false;
       let holdTimer = null;
       let didHold = false;
       let thoughtLog = [];
       let pendingHistoricStatus = null;
       // viewIdx: null = live game state; 0..thoughtLog.length-1 = previewing state right after that move
       let viewIdx = null;
+
+      function setHudCollapsed(collapsed) {
+        hudCollapsed = !!collapsed;
+        hudBoxEl.classList.toggle('collapsed', hudCollapsed);
+        toggleHudBtn.textContent = hudCollapsed ? 'Show Controls' : 'Hide Controls';
+        toggleHudBtn.setAttribute('aria-expanded', String(!hudCollapsed));
+        if (boardHudLabelEl) {
+          boardHudLabelEl.textContent = hudCollapsed ? 'Controls hidden' : 'Controls expanded';
+        }
+      }
+      toggleHudBtn.onclick = () => setHudCollapsed(!hudCollapsed);
 
       function getDisplayState() {
         if (viewIdx === null || !thoughtLog.length) return game;
@@ -1102,6 +1184,24 @@
           osc.start(now);
           osc.stop(now + dur);
         } catch (_) {}
+      }
+
+      function playTickTockBeat() {
+        if (!tickTockToggleEl || !tickTockToggleEl.checked) return;
+        if (soundPackEl.value === 'mute') return;
+        tickToggle = !tickToggle;
+        playWoodClick(tickToggle ? 920 : 720, 0.028, 0.07);
+      }
+
+      function stopTickTock() {
+        if (tickTockTimer) { clearInterval(tickTockTimer); tickTockTimer = null; }
+      }
+
+      function syncTickTock() {
+        stopTickTock();
+        if (!tickTockToggleEl || !tickTockToggleEl.checked) return;
+        if (isPaused || game.over || viewIdx !== null || game.sanList.length === 0) return;
+        tickTockTimer = setInterval(playTickTockBeat, 1000);
       }
 
       function playMoveSound(m, isCheck, isGameOver) {
@@ -1389,27 +1489,29 @@
         if (p.color === 'b') next.fullmove += 1;
         next.turn = opp;
 
-        const oppKing = findKing(next.board, opp);
-        const inCheck = oppKing ? isSquareAttacked(next.board, oppKing.r, oppKing.c, p.color) : false;
-        const oppLegal = allLegalMoves(next, opp);
-        const noLegal = !oppLegal.length;
-        const checkSuffix = noLegal && inCheck ? '#' : (inCheck ? '+' : '');
-        const disambig = opts.skipSan ? '' : computeDisambiguation(s, m, allLegalMoves(s, p.color));
-        const san = m.castle ? ((m.castle==='K'?'O-O':'O-O-O') + checkSuffix) :
-          `${p.type==='P'?(captured?FILES[m.from.c]:''):p.type}${disambig}${captured?'x':''}${FILES[m.to.c]}${8-m.to.r}${m.promotion?'='+m.promotion:''}${checkSuffix}`;
-        next.sanList.push(`${p.color==='w'?moveNum+'.':''}${san}`);
+        if (!opts.skipSan) {
+          const oppKing = findKing(next.board, opp);
+          const inCheck = oppKing ? isSquareAttacked(next.board, oppKing.r, oppKing.c, p.color) : false;
+          const oppLegal = allLegalMoves(next, opp);
+          const noLegal = !oppLegal.length;
+          const checkSuffix = noLegal && inCheck ? '#' : (inCheck ? '+' : '');
+          const disambig = computeDisambiguation(s, m, allLegalMoves(s, p.color));
+          const san = m.castle ? ((m.castle==='K'?'O-O':'O-O-O') + checkSuffix) :
+            `${p.type==='P'?(captured?FILES[m.from.c]:''):p.type}${disambig}${captured?'x':''}${FILES[m.to.c]}${8-m.to.r}${m.promotion?'='+m.promotion:''}${checkSuffix}`;
+          next.sanList.push(`${p.color==='w'?moveNum+'.':''}${san}`);
 
-        const key = positionKey(next);
-        next.posCounts[key] = (next.posCounts[key] || 0) + 1;
+          const key = positionKey(next);
+          next.posCounts[key] = (next.posCounts[key] || 0) + 1;
 
-        if (noLegal) {
-          next.over = inCheck ? (p.color==='w'?'Checkmate — White wins!':'Checkmate — Black wins!') : 'Stalemate — Draw!';
-        } else if (next.halfmove >= 100) {
-          next.over = 'Draw — 50-move rule!';
-        } else if (next.posCounts[key] >= 3) {
-          next.over = 'Draw — Threefold repetition!';
-        } else if (isInsufficientMaterial(next.board)) {
-          next.over = 'Draw — Insufficient material!';
+          if (noLegal) {
+            next.over = inCheck ? (p.color==='w'?'Checkmate — White wins!':'Checkmate — Black wins!') : 'Stalemate — Draw!';
+          } else if (next.halfmove >= 100) {
+            next.over = 'Draw — 50-move rule!';
+          } else if (next.posCounts[key] >= 3) {
+            next.over = 'Draw — Threefold repetition!';
+          } else if (isInsufficientMaterial(next.board)) {
+            next.over = 'Draw — Insufficient material!';
+          }
         }
         return next;
       }
@@ -1816,6 +1918,7 @@
       }
 
       function jumpToMove(idx) {
+        stopReplayTimer();
         if (idx < 0 || idx >= thoughtLog.length) {
           viewIdx = null;
         } else if (idx === thoughtLog.length - 1) {
@@ -1926,14 +2029,87 @@
       }
 
       function updatePlayPauseBtn() {
-        if (isPaused) {
-          playPauseBtn.textContent = (game && game.sanList.length === 0) ? 'Start' : 'Resume';
-        } else {
-          playPauseBtn.textContent = 'Stop';
-        }
+        const isStart = game && game.sanList.length === 0;
+        const label = isPaused ? (isStart ? 'Start game' : 'Resume game') : 'Stop game';
+        playPauseBtn.textContent = isPaused ? '▶' : '⏸';
+        playPauseBtn.title = label;
+        playPauseBtn.dataset.tooltip = label;
+        playPauseBtn.setAttribute('aria-label', label);
         playPauseBtn.classList.toggle('primary', isPaused);
         playPauseBtn.classList.toggle('paused', !isPaused);
       }
+
+      function stopReplayTimer() {
+        if (replayTimer) { clearInterval(replayTimer); replayTimer = null; }
+        stepFwdBtn.classList.remove('active');
+      }
+
+      function canStepReplay() {
+        return thoughtLog.length > 0 && (isPaused || !!game.over || viewIdx !== null);
+      }
+
+      function getCurrentStepIndex() {
+        if (!thoughtLog.length) return -1;
+        return viewIdx !== null ? viewIdx : thoughtLog.length - 1;
+      }
+
+      function updateStepControlsUI() {
+        const enabled = canStepReplay();
+        const cur = getCurrentStepIndex();
+        stepStartBtn.disabled = !enabled || cur <= 0;
+        stepBackBtn.disabled  = !enabled || cur < 0;
+        stepFwdBtn.disabled   = !enabled || (viewIdx === null && !replayTimer);
+        stepEndBtn.disabled   = !enabled || viewIdx === null;
+      }
+
+      stepStartBtn.onclick = () => {
+        stopReplayTimer();
+        if (!thoughtLog.length) return;
+        viewIdx = 0;
+        selected = null; legalMoves = [];
+        render();
+      };
+
+      stepBackBtn.onclick = () => {
+        stopReplayTimer();
+        if (!thoughtLog.length) return;
+        const cur = getCurrentStepIndex();
+        viewIdx = Math.max(0, cur - 1);
+        selected = null; legalMoves = [];
+        render();
+      };
+
+      stepFwdBtn.onclick = () => {
+        if (!canStepReplay()) return;
+        if (replayTimer) { stopReplayTimer(); updateStepControlsUI(); return; }
+        if (viewIdx !== null && viewIdx < thoughtLog.length - 1) {
+          viewIdx += 1;
+          if (viewIdx === thoughtLog.length - 1) viewIdx = null;
+          selected = null; legalMoves = [];
+          render();
+          return;
+        }
+        if (viewIdx !== null) {
+          stepFwdBtn.classList.add('active');
+          replayTimer = setInterval(() => {
+            if (viewIdx === null || viewIdx >= thoughtLog.length - 1) {
+              viewIdx = null;
+              stopReplayTimer();
+              render();
+              return;
+            }
+            viewIdx += 1;
+            render();
+          }, 650);
+        }
+      };
+
+      stepEndBtn.onclick = () => {
+        stopReplayTimer();
+        viewIdx = null;
+        selected = null; legalMoves = [];
+        render();
+      };
 
       function formatClock(sec) {
         const s = Math.max(0, Math.floor(sec));
@@ -1956,10 +2132,11 @@
         bClockEl.className = 'clock' + (!game.over && !isPaused && game.turn === 'b' ? ' active' : '') + (bTime <= 30 ? ' low' : '');
       }
 
-      function stopClock() { if (clockTimer) { clearInterval(clockTimer); clockTimer = null; } }
+      function stopClock() { if (clockTimer) { clearInterval(clockTimer); clockTimer = null; } stopTickTock(); }
       function startClock() {
         stopClock();
-        if (!clockEnabled || game.over || isPaused) return;
+        if (!clockEnabled || game.over || isPaused) { syncTickTock(); return; }
+        syncTickTock();
         clockTimer = setInterval(() => {
           if (game.over || isPaused) { stopClock(); return; }
           if (game.turn === 'w') {
@@ -1999,11 +2176,18 @@
       function commitMove(m, source = 'manual') {
         pendingHistoricStatus = null;
         viewIdx = null;
+        stopReplayTimer();
+        redoStack = [];
+        redoThoughtLog = [];
         const prev = cloneState(game);
         const movingPiece = prev.board[m.from.r][m.from.c];
         const evalBefore = fmtEval(evaluate(prev));
         history.push(prev);
         game = applyMove(game, m);
+        if (!hudAutoFoldedForGame) {
+          hudAutoFoldedForGame = true;
+          setHudCollapsed(true);
+        }
         const evalAfter = fmtEval(evaluate(game));
         const san = game.sanList[game.sanList.length - 1];
         const fromSq = `${FILES[m.from.c]}${8 - m.from.r}`;
@@ -2067,7 +2251,7 @@
 
       function renderCoords() {
         const ranks = flipped ? ['1','2','3','4','5','6','7','8'] : ['8','7','6','5','4','3','2','1'];
-        const files = flipped ? ['h','g','f','e','d','c','b','a'] : ['a','b','c','d','e','f','g','h'];
+        const files = flipped ? ['H','G','F','E','D','C','B','A'] : ['A','B','C','D','E','F','G','H'];
         ranksEl.innerHTML = ranks.map(r => `<span>${r}</span>`).join('');
         filesEl.innerHTML = files.map(f => `<span>${f}</span>`).join('');
       }
@@ -2092,9 +2276,15 @@
           replayLabelEl.textContent = `Viewing Move #${viewIdx + 1}: ${thoughtLog[viewIdx].san} (preview)`;
         }
 
-        aiRangeEl.value = String(lvl);
-        aiValEl.textContent = String(lvl);
-        aiRangeEl.disabled = gameStarted;
+        const activeGmKey = game.turn === 'w' ? gmWhiteSelectEl.value : gmBlackSelectEl.value;
+        const isGmActive = activeGmKey && activeGmKey !== 'none' && GM_PROFILES[activeGmKey]?.level !== null;
+        if (isGmActive) {
+          aiValEl.textContent = `${lvl} (GM)`;
+        } else {
+          aiRangeEl.value = String(lvl);
+          aiValEl.textContent = String(lvl);
+        }
+        aiRangeEl.disabled = gameStarted || isGmActive;
         timeCtrlEl.disabled = gameStarted;
         p1SeatBtn.disabled = gameStarted;
         p2SeatBtn.disabled = gameStarted;
@@ -2170,6 +2360,7 @@
         const { wPts, bPts } = calculatePoints(displayState);
         pointsInfoEl.textContent = `Points — W: ${wPts} · B: ${bPts}`;
         capturesEl.textContent = `W lost: ${displayState.capturedW.map(t=>GLYPHS['w'+t]).join('')||'—'} · B lost: ${displayState.capturedB.map(t=>GLYPHS['b'+t]).join('')||'—'}`;
+        updateStepControlsUI();
         const seats = getSeats();
         seatInfoEl.textContent = `Seats: P1(W) ${seats[0]} · P2(B) ${seats[1]}`;
         p1SeatBtn.textContent = `P1: ${seats[0] === 'auto' ? 'Auto' : 'Manual'}`;
@@ -2177,9 +2368,11 @@
         p1SeatBtn.classList.toggle('active', seats[0] === 'auto');
         p2SeatBtn.classList.toggle('active', seats[1] === 'auto');
         undoBtn.disabled = history.length === 0;
+        redoBtn.disabled = redoStack.length === 0;
         renderMovesBar();
         renderThoughtLog();
         updateClocksUI();
+        syncTickTock();
         if (typeof render3dScene === 'function' && is3dMode) render3dScene();
       }
 
@@ -2206,12 +2399,19 @@
         render();
       }
 
+      function setHintsUi(enabled) {
+        const label = `Hints: ${enabled ? 'On' : 'Off'}`;
+        hintsBtn.classList.toggle('active', enabled);
+        hintsBtn.title = label;
+        hintsBtn.dataset.tooltip = label;
+        hintsBtn.setAttribute('aria-label', label);
+      }
+
       function syncConfig() {
         const rt = getRt();
         if (typeof rt.textHints === 'boolean') {
           textHintsEnabled = rt.textHints;
-          hintsBtn.classList.toggle('active', textHintsEnabled);
-          hintsBtn.textContent = `Hints: ${textHintsEnabled ? 'On' : 'Off'}`;
+          setHintsUi(textHintsEnabled);
         }
         render();
         scheduleAi();
@@ -2220,9 +2420,12 @@
       function resetGame() {
         clearAi();
         stopClock();
+        stopReplayTimer();
         hideTooltip();
         pendingHistoricStatus = null;
         viewIdx = null;
+        hudAutoFoldedForGame = false;
+        setHudCollapsed(false);
         promoModalEl.classList.remove('open');
         pendingPromo = null;
         isPaused = true;
@@ -2233,13 +2436,20 @@
         game = initialPosition();
         updatePlayPauseBtn();
         history = [];
+        redoStack = [];
         thoughtLog = [];
+        redoThoughtLog = [];
+        historicQueue = [];
+        historicIdx = 0;
+        stepHistoricBtn.disabled = true;
         selected = null;
         legalMoves = [];
         render();
       }
 
+
       returnLiveBtn.onclick = () => {
+        stopReplayTimer();
         viewIdx = null;
         render();
       };
@@ -2248,12 +2458,17 @@
         if (game.over) return;
         pendingHistoricStatus = null;
         viewIdx = null;
+        stopReplayTimer();
         isPaused = !isPaused;
         updatePlayPauseBtn();
         if (isPaused) {
           stopClock();
           clearAi();
         } else {
+          if (game.sanList.length === 0 && !hudAutoFoldedForGame) {
+            hudAutoFoldedForGame = true;
+            setHudCollapsed(true);
+          }
           startClock();
           if (paceCtrlEl.value === 'pause' && currentSeatIsAuto()) {
             const m = chooseAiMove(game);
@@ -2280,6 +2495,10 @@
       soundPackEl.onchange = () => {
         playMoveSound({ capture:false }, false, false);
         scheduleSound(() => playMoveSound({ capture:false }, true, false), 290);
+      };
+      tickTockToggleEl.onchange = () => {
+        if (tickTockToggleEl.checked) getAudioCtx();
+        syncTickTock();
       };
       function updateGmBanner() {
         const w = GM_PROFILES[gmWhiteSelectEl.value];
@@ -2391,45 +2610,78 @@
         const isW = color === 'w';
         const dir = isW ? 1 : -1;
         const alpha = mat.alpha || 1;
-        const basePts = [
-          [-0.37, -0.37, 0], [0.37, -0.37, 0], [0.37, 0.37, 0], [-0.37, 0.37, 0]
-        ].map(([x,y,z]) => project3d(cx3 + x, cy3 + y, z, cx, cy, scale, rxRad, rzRad));
 
-        ctx.beginPath();
-        ctx.moveTo(basePts[0].sx, basePts[0].sy);
-        for (let i=1;i<4;i++) ctx.lineTo(basePts[i].sx, basePts[i].sy);
-        ctx.closePath();
-        ctx.fillStyle = shadeRgb(mat.lo, 0.85, alpha);
-        ctx.fill();
+        // 1. Solid circular Staunton pedestal (eliminates floating gap at z=0..0.16)
+        const pedSegs = 16;
+        const pedRings = [[0.40, 0], [0.40, 0.05], [0.35, 0.11], [0.27, 0.19], [0.24, 0.24]].map(([rad, z]) => {
+          const pts = [];
+          for (let i = 0; i < pedSegs; i++) {
+            const ang = (i / pedSegs) * Math.PI * 2;
+            pts.push(project3d(cx3 + Math.cos(ang) * rad, cy3 + Math.sin(ang) * rad, z, cx, cy, scale, rxRad, rzRad));
+          }
+          return pts;
+        });
+        const pedFaces = [];
+        for (let k = 0; k < pedRings.length - 1; k++) {
+          for (let i = 0; i < pedSegs; i++) {
+            const ni = (i + 1) % pedSegs;
+            const q0 = pedRings[k][i], q1 = pedRings[k][ni], q2 = pedRings[k + 1][ni], q3 = pedRings[k + 1][i];
+            const ang = ((i + 0.5) / pedSegs) * Math.PI * 2;
+            const ndotl = Math.max(0, Math.cos(ang) * -0.58 + Math.sin(ang) * 0.52 + 0.25);
+            const col = mixRgb(mat.lo, mat.base, Math.min(1, 0.35 + ndotl * 0.75));
+            pedFaces.push({ pts: [q0, q1, q2, q3], depth: (q0.depth + q1.depth + q2.depth + q3.depth) / 4, col });
+          }
+        }
+        pedFaces.sort((a, b) => b.depth - a.depth);
+        pedFaces.forEach(f => {
+          ctx.beginPath();
+          ctx.moveTo(f.pts[0].sx, f.pts[0].sy);
+          for (let i = 1; i < 4; i++) ctx.lineTo(f.pts[i].sx, f.pts[i].sy);
+          ctx.closePath();
+          ctx.fillStyle = shadeRgb(f.col, 1, alpha);
+          ctx.fill();
+        });
 
+        // 2. Horse head profile seated directly into pedestal at z=0.20
         const headCurve = [
-          [-0.18, 0.16], [-0.23, 0.44], [-0.27, 0.68], [-0.14, 0.92],
-          [0.06, 1.12], [0.30, 1.06], [0.40, 0.88], [0.33, 0.72],
-          [0.14, 0.75], [0.16, 0.54], [0.22, 0.32], [0.20, 0.16]
+          [-0.18, 0.20], [-0.24, 0.46], [-0.27, 0.70], [-0.14, 0.94],
+          [0.06, 1.14], [0.30, 1.07], [0.40, 0.89], [0.33, 0.73],
+          [0.14, 0.76], [0.16, 0.55], [0.22, 0.34], [0.20, 0.20]
         ];
-        const thick = 0.175;
+        const thick = 0.13;
         const leftFace = headCurve.map(([u, z]) => project3d(cx3 + u * dir, cy3 - thick, z, cx, cy, scale, rxRad, rzRad));
         const rightFace = headCurve.map(([u, z]) => project3d(cx3 + u * dir, cy3 + thick, z, cx, cy, scale, rxRad, rzRad));
 
+        // Sort extruded side quads back-to-front so back never overwrites front
+        const sideQuads = [];
         for (let i = 0; i < headCurve.length; i++) {
           const ni = (i + 1) % headCurve.length;
-          const light = 0.60 + 0.38 * Math.cos((i / headCurve.length) * Math.PI * 2);
-          ctx.beginPath();
-          ctx.moveTo(leftFace[i].sx, leftFace[i].sy);
-          ctx.lineTo(leftFace[ni].sx, leftFace[ni].sy);
-          ctx.lineTo(rightFace[ni].sx, rightFace[ni].sy);
-          ctx.lineTo(rightFace[i].sx, rightFace[i].sy);
-          ctx.closePath();
-          ctx.fillStyle = shadeRgb(mixRgb(mat.lo, mat.base, light), 0.95, alpha);
-          ctx.fill();
+          const pts = [leftFace[i], leftFace[ni], rightFace[ni], rightFace[i]];
+          const depth = (pts[0].depth + pts[1].depth + pts[2].depth + pts[3].depth) / 4;
+          const light = 0.55 + 0.40 * Math.cos((i / headCurve.length) * Math.PI * 2);
+          sideQuads.push({ pts, depth, light });
         }
+        sideQuads.sort((a, b) => b.depth - a.depth);
+        sideQuads.forEach(q => {
+          ctx.beginPath();
+          ctx.moveTo(q.pts[0].sx, q.pts[0].sy);
+          for (let i = 1; i < 4; i++) ctx.lineTo(q.pts[i].sx, q.pts[i].sy);
+          ctx.closePath();
+          ctx.fillStyle = shadeRgb(mixRgb(mat.lo, mat.base, q.light), 0.96, alpha);
+          ctx.fill();
+        });
 
-        const normRz = ((rzRad % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
-        const frontFace = normRz < Math.PI ? rightFace : leftFace;
+        // Pick whichever face is actually closer to the camera by depth
+        const avgDepthL = leftFace.reduce((s, p) => s + p.depth, 0) / leftFace.length;
+        const avgDepthR = rightFace.reduce((s, p) => s + p.depth, 0) / rightFace.length;
+        const showRight = avgDepthR < avgDepthL;
+        const frontFace = showRight ? rightFace : leftFace;
+
+        const faceLight = 0.72 + 0.28 * Math.cos(rzRad + (showRight ? 0 : Math.PI));
         const grad = ctx.createLinearGradient(frontFace[0].sx, frontFace[4].sy, frontFace[6].sx, frontFace[0].sy);
-        grad.addColorStop(0, shadeRgb(mat.hi, 1.06, alpha));
-        grad.addColorStop(0.55, shadeRgb(mat.base, 1.0, alpha));
-        grad.addColorStop(1, shadeRgb(mat.lo, 0.85, alpha));
+        grad.addColorStop(0, shadeRgb(mat.hi, 0.96 * faceLight + 0.12, alpha));
+        grad.addColorStop(0.55, shadeRgb(mat.base, faceLight, alpha));
+        grad.addColorStop(1, shadeRgb(mat.lo, 0.88 * faceLight, alpha));
 
         ctx.beginPath();
         ctx.moveTo(frontFace[0].sx, frontFace[0].sy);
@@ -2437,20 +2689,23 @@
         ctx.closePath();
         ctx.fillStyle = grad;
         ctx.fill();
-        ctx.strokeStyle = shadeRgb(mat.rim, 0.85, Math.min(1, alpha * 0.72));
-        ctx.lineWidth = 1.2;
+        ctx.strokeStyle = shadeRgb(mat.lo, 0.7, Math.min(1, alpha * 0.45));
+        ctx.lineWidth = 0.8;
         ctx.stroke();
 
-        // Sculpted eye & ears
-        const eye = project3d(cx3 + 0.19 * dir, cy3 + (normRz < Math.PI ? thick : -thick), 0.96, cx, cy, scale, rxRad, rzRad);
+        // Eye placed on the camera-facing side
+        const eyeY = cy3 + (showRight ? thick : -thick);
+        const eye = project3d(cx3 + 0.19 * dir, eyeY, 0.97, cx, cy, scale, rxRad, rzRad);
         ctx.fillStyle = shadeRgb(mat.rim, 0.95, alpha);
-        ctx.beginPath(); ctx.arc(eye.sx, eye.sy, 0.032 * scale * eye.p, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath();
+        ctx.arc(eye.sx, eye.sy, Math.max(1.2, 0.032 * scale * eye.p), 0, Math.PI * 2);
+        ctx.fill();
 
-        const ear1 = project3d(cx3 - 0.08 * dir, cy3 - 0.08, 1.19, cx, cy, scale, rxRad, rzRad);
-        const ear2 = project3d(cx3 + 0.04 * dir, cy3 + 0.08, 1.18, cx, cy, scale, rxRad, rzRad);
+        const ear1 = project3d(cx3 - 0.06 * dir, cy3 - 0.07, 1.19, cx, cy, scale, rxRad, rzRad);
+        const ear2 = project3d(cx3 + 0.04 * dir, cy3 + 0.07, 1.18, cx, cy, scale, rxRad, rzRad);
         ctx.fillStyle = shadeRgb(mat.hi, 1.05, alpha);
-        ctx.beginPath(); ctx.arc(ear1.sx, ear1.sy, 0.055 * scale * ear1.p, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.arc(ear2.sx, ear2.sy, 0.055 * scale * ear2.p, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(ear1.sx, ear1.sy, Math.max(1.5, 0.052 * scale * ear1.p), 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(ear2.sx, ear2.sy, Math.max(1.5, 0.052 * scale * ear2.p), 0, Math.PI * 2); ctx.fill();
       }
 
       function render3dScene() {
@@ -2576,6 +2831,29 @@
           last3dHitPolys.push({ r, c, pts });
         });
 
+        // 3D Board Coordinates (a-h, 1-8) on the border rim
+        ctx3d.save();
+        ctx3d.fillStyle = 'rgba(226,232,240,0.72)';
+        ctx3d.font = `700 ${Math.max(9, Math.round(12 * zoom3d))}px ui-monospace,monospace`;
+        ctx3d.textAlign = 'center';
+        ctx3d.textBaseline = 'middle';
+        const labelOffset = 4.08;
+        for (let i = 0; i < 8; i++) {
+          const fChar = FILES[i].toUpperCase();
+          const rChar = String(8 - i);
+          // Files a-h along both front and back borders
+          const fFront = project3d(i - 3.5, -labelOffset, 0.02, cx, cy, scale, rxRad, rzRad);
+          const fBack  = project3d(i - 3.5,  labelOffset, 0.02, cx, cy, scale, rxRad, rzRad);
+          ctx3d.fillText(fChar, fFront.sx, fFront.sy);
+          ctx3d.fillText(fChar, fBack.sx,  fBack.sy);
+          // Ranks 1-8 along both left and right borders
+          const rLeft  = project3d(-labelOffset, 3.5 - i, 0.02, cx, cy, scale, rxRad, rzRad);
+          const rRight = project3d( labelOffset, 3.5 - i, 0.02, cx, cy, scale, rxRad, rzRad);
+          ctx3d.fillText(rChar, rLeft.sx,  rLeft.sy);
+          ctx3d.fillText(rChar, rRight.sx, rRight.sy);
+        }
+        ctx3d.restore();
+
         // 3D Floating Path Arrow
         if (displayState.lastMove) {
           const lm = displayState.lastMove;
@@ -2688,15 +2966,27 @@
           });
 
           if (p.type === 'K') {
-            const cBase = project3d(cx3, cy3, 1.54, cx, cy, scale, rxRad, rzRad);
-            const cTop = project3d(cx3, cy3, 1.90, cx, cy, scale, rxRad, rzRad);
-            const cL = project3d(cx3 - 0.15, cy3, 1.75, cx, cy, scale, rxRad, rzRad);
-            const cR = project3d(cx3 + 0.15, cy3, 1.75, cx, cy, scale, rxRad, rzRad);
-            ctx3d.strokeStyle = shadeRgb(mat.rim, 0.95, alpha);
-            ctx3d.lineWidth = 3.8 * Math.max(0.75, zoom3d * 0.9);
+            const cBase = project3d(cx3, cy3, 1.44, cx, cy, scale, rxRad, rzRad);
+            const cTop  = project3d(cx3, cy3, 1.88, cx, cy, scale, rxRad, rzRad);
+            const arm = 0.13;
+            const ax = Math.cos(rzRad) * arm;
+            const ay = -Math.sin(rzRad) * arm;
+            const cL = project3d(cx3 - ax, cy3 - ay, 1.74, cx, cy, scale, rxRad, rzRad);
+            const cR = project3d(cx3 + ax, cy3 + ay, 1.74, cx, cy, scale, rxRad, rzRad);
+            const lw = Math.max(1.8, 0.055 * scale * cBase.p);
+
+            ctx3d.save();
             ctx3d.lineCap = 'round';
+            ctx3d.strokeStyle = shadeRgb(mat.lo, 0.65, alpha);
+            ctx3d.lineWidth = lw + 1.2;
             ctx3d.beginPath(); ctx3d.moveTo(cBase.sx, cBase.sy); ctx3d.lineTo(cTop.sx, cTop.sy); ctx3d.stroke();
             ctx3d.beginPath(); ctx3d.moveTo(cL.sx, cL.sy); ctx3d.lineTo(cR.sx, cR.sy); ctx3d.stroke();
+
+            ctx3d.strokeStyle = shadeRgb(mat.base, 0.95, alpha);
+            ctx3d.lineWidth = lw;
+            ctx3d.beginPath(); ctx3d.moveTo(cBase.sx, cBase.sy); ctx3d.lineTo(cTop.sx, cTop.sy); ctx3d.stroke();
+            ctx3d.beginPath(); ctx3d.moveTo(cL.sx, cL.sy); ctx3d.lineTo(cR.sx, cR.sy); ctx3d.stroke();
+            ctx3d.restore();
           } else if (p.type === 'Q') {
             const top = project3d(cx3, cy3, 1.60, cx, cy, scale, rxRad, rzRad);
             ctx3d.beginPath();
@@ -2750,9 +3040,13 @@
         }
       });
 
-      mode3dBtn.onclick = () => {
+            mode3dBtn.onclick = () => {
         is3dMode = !is3dMode;
-        mode3dBtn.textContent = `3D: ${is3dMode ? 'On' : 'Off'}`;
+        const label = is3dMode ? 'Switch to 2D view' : 'Switch to 3D view';
+        mode3dBtn.textContent = is3dMode ? '📐' : '🧊';
+        mode3dBtn.title = label;
+        mode3dBtn.dataset.tooltip = label;
+        mode3dBtn.setAttribute('aria-label', label);
         mode3dBtn.classList.toggle('active', is3dMode);
         controls3dEl.classList.toggle('show', is3dMode);
         webgl3dWrapEl.classList.toggle('show', is3dMode);
@@ -2767,17 +3061,6 @@
       zoom3dRangeEl.oninput = () => { zoom3d = Math.max(0.6, Math.min(1.7, (Number(zoom3dRangeEl.value) || 100) / 100)); apply3dTransform(); };
       reset3dBtn.onclick = () => { rotX = 44; rotZ = 0; zoom3d = 1.0; apply3dTransform(); };
 
-      const wrapEl = boardWrap2dEl || boardEl.parentElement;
-      wrapEl.addEventListener('pointerdown', (e) => {
-        if (!is3dMode) return;
-        dragging3d = true;
-        dragMoved = false;
-        dragStartX = e.clientX;
-        dragStartY = e.clientY;
-        startRotX = rotX;
-        startRotZ = rotZ;
-        boardEl.classList.add('dragging');
-      });
       window.addEventListener('pointermove', (e) => {
         if (!dragging3d || !is3dMode) return;
         const dx = e.clientX - dragStartX;
@@ -2846,16 +3129,21 @@
       p2SeatBtn.onclick = () => setSeat(1, getSeats()[1] === 'auto' ? 'manual' : 'auto');
       hintsBtn.onclick = () => {
         textHintsEnabled = !textHintsEnabled;
-        hintsBtn.classList.toggle('active', textHintsEnabled);
-        hintsBtn.textContent = `Hints: ${textHintsEnabled ? 'On' : 'Off'}`;
+        setHintsUi(textHintsEnabled);
         render();
       };
       pgnBtn.onclick = async () => {
         const pgn = game.sanList.join(' ');
         try {
           await navigator.clipboard.writeText(pgn || '');
-          pgnBtn.textContent = 'Copied!';
-          scheduleSound(() => { pgnBtn.textContent = 'Copy PGN'; }, 1200);
+          pgnBtn.dataset.tooltip = 'Copied PGN!';
+          pgnBtn.classList.add('active');
+          showTooltip(pgnBtn, 'Copied PGN!', '');
+          scheduleSound(() => {
+            pgnBtn.dataset.tooltip = 'Copy PGN';
+            pgnBtn.classList.remove('active');
+            hideTooltip();
+          }, 1200);
         } catch (_) {
           prompt('Copy PGN moves:', pgn);
         }
@@ -2867,20 +3155,71 @@
       undoBtn.onclick = () => {
         if (!history.length) return;
         clearAi();
+        stopReplayTimer();
         pendingHistoricStatus = null;
         viewIdx = null;
+        redoStack.push(cloneState(game));
+        const undoneThought = thoughtLog.pop();
+        if (undoneThought) redoThoughtLog.push(undoneThought);
         game = history.pop();
-        thoughtLog.pop();
         selected = null;
         legalMoves = [];
         if (historicIdx > 0) {
           historicIdx--;
           stepHistoricBtn.disabled = historicIdx >= historicQueue.length;
         }
+        if (!isPaused && !game.over) startClock();
+        render();
+        scheduleAi();
+      };
+
+      redoBtn.onclick = () => {
+        if (!redoStack.length) return;
+        clearAi();
+        stopReplayTimer();
+        pendingHistoricStatus = null;
+        viewIdx = null;
+        history.push(cloneState(game));
+        game = redoStack.pop();
+        const redoneThought = redoThoughtLog.pop();
+        if (redoneThought) thoughtLog.push(redoneThought);
+        selected = null;
+        legalMoves = [];
+        if (historicQueue.length && historicIdx < historicQueue.length) {
+          historicIdx++;
+          stepHistoricBtn.disabled = historicIdx >= historicQueue.length;
+        }
+        if (game.over) stopClock();
+        else if (!isPaused) startClock();
         render();
         scheduleAi();
       };
       document.getElementById('resetBtn').onclick = resetGame;
+      const fullscreenBtn = document.getElementById('fullscreenBtn');
+      function updateFullscreenBtn() {
+        if (!fullscreenBtn) return;
+        const active = !!document.fullscreenElement;
+        const label = active ? 'Exit fullscreen' : 'Toggle fullscreen';
+        fullscreenBtn.textContent = active ? '✕' : '⛶';
+        fullscreenBtn.title = label;
+        fullscreenBtn.dataset.tooltip = label;
+        fullscreenBtn.classList.toggle('active', active);
+        fullscreenBtn.title = active ? 'Exit fullscreen' : 'Toggle fullscreen';
+      }
+      if (fullscreenBtn) {
+        fullscreenBtn.onclick = async () => {
+          try {
+            if (!document.fullscreenElement) {
+              await document.documentElement.requestFullscreen();
+            } else {
+              await document.exitFullscreen();
+            }
+          } catch (_) {}
+          updateFullscreenBtn();
+        };
+        document.addEventListener('fullscreenchange', updateFullscreenBtn);
+        updateFullscreenBtn();
+      }
       window.addEventListener('game:reset', resetGame);
       window.addEventListener('game:config', syncConfig);
       resetGame();

@@ -20,9 +20,9 @@ android {
             .get()
         versionCode = releaseVersionCode
         versionName = releaseVersionName
-        buildConfigField("String", "GITHUB_REPO", "\"4WS0M3C0D3R/101_BOARD_GAMES\"")
-        resValue("string", "app_name", "101 BOARD GAMES")
-        resValue("string", "app_name_with_version", "101 BOARD GAMES v${versionName}")
+        buildConfigField("String", "GITHUB_REPO", "\"4WS0M3C0D3R/ALL_IN_ONE_GAMES\"")
+        resValue("string", "app_name", "ALL IN ONE GAMES")
+        resValue("string", "app_name_with_version", "ALL IN ONE GAMES v${versionName}")
     }
 
     signingConfigs {
@@ -92,8 +92,8 @@ android {
 
     applicationVariants.all {
         outputs.all {
-            val outputImpl = this as com.android.build.gradle.internal.api.BaseVariantOutputImpl
-            outputImpl.outputFileName = "Board_Games_101_v${versionName}.apk"
+          val outputImpl = this as com.android.build.gradle.internal.api.BaseVariantOutputImpl
+          outputImpl.outputFileName = "ALL_IN_ONE_GAMES_v${versionName}.apk"
         }
     }
 }

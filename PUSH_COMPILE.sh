@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-REPO_SLUG="${REPO_SLUG:-4WS0M3C0D3R/101_BOARD_GAMES}"
+REPO_SLUG="${REPO_SLUG:-4WS0M3C0D3R/ALL_IN_ONE_GAMES}"
 WORKFLOW="${WORKFLOW:-build.yml}"
 VERSION_FILE=".last_version"
 
@@ -50,7 +50,7 @@ print_changed_files() {
 }
 
 echo "========================================"
-echo "  101 Board Games — Push & Compile"
+echo "  ALL IN ONE GAMES — Push & Compile"
 echo "  Repo:         $REPO_SLUG"
 echo "  Last version: $LAST_VERSION"
 echo "========================================"
@@ -121,7 +121,7 @@ if [ "$DO_RELEASE" = true ]; then
       echo "Creating GitHub Release: $RELEASE_TAG"
       gh release create "$RELEASE_TAG" \
         --repo "$REPO_SLUG" \
-        --title "101 Board Games $RELEASE_TAG" \
+        --title "ALL IN ONE GAMES $RELEASE_TAG" \
         --notes "$COMMIT_MSG"
     else
       echo "Release $RELEASE_TAG already exists."

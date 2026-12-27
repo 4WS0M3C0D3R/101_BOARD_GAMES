@@ -1,7 +1,7 @@
 [package]
-name = "board-games-101"
+name = "all-in-one-games"
 version = "1.0.1"
-description = "101 Board Games Launcher"
+description = "ALL IN ONE GAMES Launcher"
 authors = ["Neo"]
 edition = "2021"
 

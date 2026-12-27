@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-REPO_SLUG="${REPO_SLUG:-4WS0M3C0D3R/101_BOARD_GAMES}"
+REPO_SLUG="${REPO_SLUG:-4WS0M3C0D3R/ALL_IN_ONE_GAMES}"
 KEYSTORE_PATH="${KEYSTORE_PATH:-$HOME/board-games-101.jks}"
 KEY_ALIAS="${KEY_ALIAS:-boardgames}"
-KEYSTORE_OUT_DIR="${KEYSTORE_OUT_DIR:-$HOME/storage/shared/Download/101_BOARD_GAMES}"
+KEYSTORE_OUT_DIR="${KEYSTORE_OUT_DIR:-$HOME/storage/shared/Download/ALL_IN_ONE_GAMES}"
 LOCAL_KEYSTORE_COPY="${KEYSTORE_OUT_DIR}/board-games-101.jks"
 VALIDITY_DAYS="${VALIDITY_DAYS:-10000}"
 
 echo "========================================"
-echo "  101 Board Games — Keystore Setup"
+echo "  ALL IN ONE GAMES — Keystore Setup"
 echo "  Repo:      $REPO_SLUG"
 echo "  Keystore:  $KEYSTORE_PATH"
 echo "  Alias:     $KEY_ALIAS"

@@ -61,7 +61,7 @@ class MainActivity : AppCompatActivity() {
             setDownloadListener { url, _, contentDisposition, mimeType, _ ->
                 try {
                     val request = DownloadManager.Request(Uri.parse(url)).apply {
-                        setTitle("101 Board Games Update")
+                        setTitle("ALL IN ONE GAMES Update")
                         setDescription("Downloading release APK")
                         setMimeType(mimeType)
                         setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)

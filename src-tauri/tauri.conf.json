@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "101 Board Games",
+"productName": "ALL IN ONE GAMES",
   "version": "1.0.1",
   "identifier": "com.neo.boardgames101",
   "build": {
@@ -9,7 +9,7 @@
   "app": {
     "windows": [
       {
-        "title": "101 Board Games",
+        "title": "ALL IN ONE GAMES",
         "width": 1280,
         "height": 800,
         "resizable": true
