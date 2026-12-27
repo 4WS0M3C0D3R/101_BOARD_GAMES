@@ -2,19 +2,135 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Light Up (Akari)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Light Up (Akari) — 101 Board Games</title>
   <style>
-    body { font-family: system-ui, sans-serif; background: #0f172a; color: #f1f5f9; padding: 2rem; }
-    a { color: #38bdf8; text-decoration: none; font-size: 0.95rem; }
-    h1 { margin-top: 1rem; }
-    p { color: #94a3b8; margin-top: 0.5rem; }
+    :root { --bg:#0f172a; --panel:#1e293b; --border:#334155; --text:#f1f5f9; --muted:#94a3b8; --accent:#38bdf8; --anim-ms:260ms; }
+    * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+    body { font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:12px; gap:10px; }
+    .bar { width:100%; max-width:540px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
+    a { color:var(--accent); text-decoration:none; font-weight:700; font-size:0.92rem; }
+    button { background:var(--panel); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:7px 11px; font-weight:600; font-size:0.84rem; cursor:pointer; }
+    button.primary { background:var(--accent); color:#0f172a; border-color:var(--accent); }
+    .hud, .card { width:100%; max-width:540px; background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:12px; }
+    .hud { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+    .muted { color:var(--muted); font-size:0.8rem; }
+    .board { display:grid; gap:4px; width:100%; max-width:460px; margin:0 auto; aspect-ratio:1/1; }
+    .disc-cell { border-radius:50%; background:var(--bg); border:2px solid #1d4ed8; cursor:pointer; }
+    .disc-cell.p1 { background:#ef4444; } .disc-cell.p2 { background:#eab308; }
+    .sq { border-radius:4px; border:1px solid var(--border); cursor:pointer; font-size:1.1rem; }
+    .sq.l { background:#cbd5e1; } .sq.d { background:#334155; } .sq.sel { outline:3px solid var(--accent); }
+    .rev.p0 { background:#047857; } .rev.p1 { background:#0f172a; } .rev.p2 { background:#f8fafc; }
+    .snk { background:var(--bg); border:1px solid var(--border); border-radius:4px; font-size:0.6rem; padding:2px; display:flex; flex-direction:column; justify-content:space-between; }
+    .tile, .puz, .hex-cell { background:var(--bg); border:1px solid var(--border); border-radius:8px; color:var(--text); font-weight:700; cursor:pointer; }
+    .tile.empty { visibility:hidden; }
+    .puz.on { background:#38bdf8; color:#0f172a; }
+    .hex-cell.p1 { background:#0284c7; color:#fff; } .hex-cell.p2 { background:#d97706; color:#fff; } .hex-cell.p3 { background:#16a34a; color:#fff; } .hex-cell.p4 { background:#9333ea; color:#fff; }
+    .wcell { display:flex; align-items:center; justify-content:center; border:1px solid var(--border); border-radius:6px; font-weight:800; font-size:1.2rem; background:var(--bg); }
+    .wcell.hit { background:#16a34a; } .wcell.near { background:#ca8a04; } .wcell.miss { background:#334155; }
+    .peg { background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:8px; display:flex; flex-direction:column-reverse; align-items:center; gap:6px; cursor:pointer; }
+    .peg-lbl { font-size:0.75rem; color:var(--muted); margin-top:auto; }
+    .disk { width:82%; height:24px; border-radius:6px; background:var(--accent); color:#0f172a; display:flex; align-items:center; justify-content:center; font-weight:800; }
+    .disk.d2 { width:64%; background:#f59e0b; } .disk.d1 { width:46%; background:#22c55e; }
   </style>
 </head>
-<body>
-  <a href="../../index.html">&larr; Back to Launcher</a>
-  <h1>Light Up (Akari)</h1>
-  <p><strong>Category:</strong> Word, Trivia, Social & Puzzle Boards</p>
-  <p>Place bulbs to illuminate all white squares without shining on each other.</p>
+<body data-game-id="097-light-up-akari">
+  <div class="bar">
+    <a href="../../index.html">← Launcher</a>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+      <button class="primary" id="actionBtn">Roll / Action</button>
+      <button id="resetBtn">Reset</button>
+    </div>
+  </div>
+  <div class="hud">
+    <div>
+      <strong id="status">Light Up (Akari)</strong>
+      <div class="muted">Word, Trivia, Social & Puzzle Boards — Place bulbs to illuminate all white squares without shining on each other.</div>
+    </div>
+    <div class="muted" id="score">0</div>
+  </div>
+  <div class="card">
+    <div id="board" class="board"></div>
+  </div>
+  <script>
+    
+        const gid = "097-light-up-akari";
+        const boardEl = document.getElementById('board');
+        const statusEl = document.getElementById('status');
+        const scoreEl = document.getElementById('score');
+        let grid=[], clues=[], moves=0, target='BOARD';
+        function initGame(){
+          moves=0;
+          if(gid==='090-wordle-clone'){
+            const words=['BOARD','CHESS','DICES','ROOKS','TILES','PAWNS','LUCKY','QUEST'];
+            target=words[Math.floor(Math.random()*words.length)];
+            grid=Array.from({length:6},()=>Array(5).fill('')); clues=[]; renderWordle();
+          } else if(gid==='098-tower-of-hanoi'){
+            grid=[[3,2,1],[],[]]; clues=[null]; renderHanoi();
+          } else {
+            const N = gid==='085-sudoku-9x9'||gid==='086-killer-sudoku' ? 6 : 5;
+            grid=Array.from({length:N},(_,r)=>Array.from({length:N},(_,c)=>((r+c)%3===0?1:0)));
+            renderToggle(N);
+          }
+        }
+        function renderToggle(N){
+          boardEl.style.gridTemplateColumns='repeat('+N+',1fr)'; boardEl.innerHTML='';
+          scoreEl.textContent='Moves: '+moves;
+          statusEl.textContent = grid.flat().every(x=>x===0) ? 'Cleared!' : 'Toggle cells to clear';
+          grid.forEach((row,r)=>row.forEach((v,c)=>{
+            const b=document.createElement('button'); b.className='puz '+(v?'on':''); b.textContent=v?'■':'·';
+            b.onclick=()=>{
+              for(const [dr,dc] of [[0,0],[-1,0],[1,0],[0,-1],[0,1]]){
+                const nr=r+dr,nc=c+dc; if(nr>=0&&nr<N&&nc>=0&&nc<N)grid[nr][nc]^=1;
+              }
+              moves++; renderToggle(N);
+            };
+            boardEl.appendChild(b);
+          }));
+        }
+        function renderWordle(){
+          boardEl.style.gridTemplateColumns='repeat(5,1fr)'; boardEl.innerHTML='';
+          scoreEl.textContent='Guesses: '+clues.length+'/6';
+          statusEl.textContent='Click Roll / Action to enter a 5-letter guess';
+          for(let r=0;r<6;r++)for(let c=0;c<5;c++){
+            const ch=(clues[r]&&clues[r][c])||'';
+            const cls=!clues[r]?'':(target[c]===ch?'hit':(target.includes(ch)?'near':'miss'));
+            const d=document.createElement('div'); d.className='wcell '+cls; d.textContent=ch; boardEl.appendChild(d);
+          }
+        }
+        function renderHanoi(){
+          boardEl.style.gridTemplateColumns='repeat(3,1fr)'; boardEl.innerHTML='';
+          scoreEl.textContent='Moves: '+moves;
+          statusEl.textContent=grid[2].length===3?'Solved!':'Move disks to peg 3';
+          grid.forEach((peg,i)=>{
+            const col=document.createElement('div'); col.className='peg';
+            col.innerHTML='<div class="peg-lbl">Peg '+(i+1)+'</div>'+peg.map(d=>'<div class="disk d'+d+'">'+d+'</div>').join('');
+            col.onclick=()=>{
+              if(clues[0]===null){ if(peg.length)clues[0]=i; }
+              else {
+                const from=clues[0]; clues[0]=null;
+                if(from!==i && grid[from].length){
+                  const disk=grid[from][grid[from].length-1];
+                  const top=grid[i][grid[i].length-1];
+                  if(!top||disk<top){ grid[i].push(grid[from].pop()); moves++; }
+                }
+              }
+              renderHanoi();
+            };
+            boardEl.appendChild(col);
+          });
+        }
+        document.getElementById('actionBtn').onclick=()=>{
+          if(gid==='090-wordle-clone' && clues.length<6){
+            const guess=prompt('Enter 5-letter word:',target)?.toUpperCase().slice(0,5);
+            if(guess && guess.length===5){ clues.push(guess); renderWordle(); }
+          } else initGame();
+        };
+        document.getElementById('resetBtn').onclick=initGame;
+        window.addEventListener('game:reset', initGame);
+        initGame();
+        
+  </script>
+  <script src="../../assets/runtime-controls.js"></script>
 </body>
 </html>

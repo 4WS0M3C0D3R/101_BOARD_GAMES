@@ -2,19 +2,281 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Checkers / Draughts</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Checkers / Draughts — 101 Board Games</title>
   <style>
-    body { font-family: system-ui, sans-serif; background: #0f172a; color: #f1f5f9; padding: 2rem; }
-    a { color: #38bdf8; text-decoration: none; font-size: 0.95rem; }
-    h1 { margin-top: 1rem; }
-    p { color: #94a3b8; margin-top: 0.5rem; }
+    :root { --bg:#0f172a; --panel:#1e293b; --border:#334155; --text:#f1f5f9; --muted:#94a3b8; --accent:#38bdf8; --anim-ms:260ms; }
+    * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+    body { font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:12px; gap:10px; }
+    .bar { width:100%; max-width:540px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
+    a { color:var(--accent); text-decoration:none; font-weight:700; font-size:0.92rem; }
+    button { background:var(--panel); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:7px 11px; font-weight:600; font-size:0.84rem; cursor:pointer; }
+    button.primary { background:var(--accent); color:#0f172a; border-color:var(--accent); }
+    .hud, .card { width:100%; max-width:540px; background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:12px; }
+    .hud { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+    .muted { color:var(--muted); font-size:0.8rem; }
+    .board { display:grid; gap:4px; width:100%; max-width:460px; margin:0 auto; aspect-ratio:1/1; }
+    .disc-cell { border-radius:50%; background:var(--bg); border:2px solid #1d4ed8; cursor:pointer; }
+    .disc-cell.p1 { background:#ef4444; } .disc-cell.p2 { background:#eab308; }
+    .sq { border-radius:4px; border:1px solid var(--border); cursor:pointer; font-size:1.1rem; }
+    .sq.l { background:#cbd5e1; } .sq.d { background:#334155; } .sq.sel { outline:3px solid var(--accent); }
+    .rev.p0 { background:#047857; } .rev.p1 { background:#0f172a; } .rev.p2 { background:#f8fafc; }
+    .snk { background:var(--bg); border:1px solid var(--border); border-radius:4px; font-size:0.6rem; padding:2px; display:flex; flex-direction:column; justify-content:space-between; }
+    .tile, .puz, .hex-cell { background:var(--bg); border:1px solid var(--border); border-radius:8px; color:var(--text); font-weight:700; cursor:pointer; }
+    .tile.empty { visibility:hidden; }
+    .puz.on { background:#38bdf8; color:#0f172a; }
+    .hex-cell.p1 { background:#0284c7; color:#fff; } .hex-cell.p2 { background:#d97706; color:#fff; } .hex-cell.p3 { background:#16a34a; color:#fff; } .hex-cell.p4 { background:#9333ea; color:#fff; }
+    .wcell { display:flex; align-items:center; justify-content:center; border:1px solid var(--border); border-radius:6px; font-weight:800; font-size:1.2rem; background:var(--bg); }
+    .wcell.hit { background:#16a34a; } .wcell.near { background:#ca8a04; } .wcell.miss { background:#334155; }
+    .peg { background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:8px; display:flex; flex-direction:column-reverse; align-items:center; gap:6px; cursor:pointer; }
+    .peg-lbl { font-size:0.75rem; color:var(--muted); margin-top:auto; }
+    .disk { width:82%; height:24px; border-radius:6px; background:var(--accent); color:#0f172a; display:flex; align-items:center; justify-content:center; font-weight:800; }
+    .disk.d2 { width:64%; background:#f59e0b; } .disk.d1 { width:46%; background:#22c55e; }
   </style>
 </head>
-<body>
-  <a href="../../index.html">&larr; Back to Launcher</a>
-  <h1>Checkers / Draughts</h1>
-  <p><strong>Category:</strong> Classic & Abstract Strategy</p>
-  <p>Standard 8x8 board with forced jumps.</p>
+<body data-game-id="002-checkers-draughts">
+  <div class="bar">
+    <a href="../../index.html">← Launcher</a>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+      <button class="primary" id="actionBtn">Roll / Action</button>
+      <button id="resetBtn">Reset</button>
+    </div>
+  </div>
+  <div class="hud">
+    <div>
+      <strong id="status">Checkers / Draughts</strong>
+      <div class="muted">Classic & Abstract Strategy — Standard 8x8 board with forced jumps.</div>
+    </div>
+    <div class="muted" id="score">0</div>
+  </div>
+  <div class="card">
+    <div id="board" class="board"></div>
+  </div>
+  <script>
+    
+        const gid = "002-checkers-draughts";
+        const boardEl = document.getElementById('board');
+        const statusEl = document.getElementById('status');
+        const scoreEl = document.getElementById('score');
+        let state = null, moves = 0, aiTimer = null;
+        function getRt() { return window.__GAME_RUNTIME_CONFIG__ || { players: 2, activeSeats: ['manual','auto'], aiDelayMs: 320 }; }
+        function clearAiTimer() { if (aiTimer) { clearTimeout(aiTimer); aiTimer = null; } }
+        function isAutoSeat(turnIdx) { const rt = getRt(); return (rt.activeSeats && rt.activeSeats[turnIdx % rt.players]) === 'auto'; }
+
+        function initGame() {
+          clearAiTimer(); moves = 0;
+          if (gid === '005-connect-four') {
+            state = { grid: Array.from({length:6},()=>Array(7).fill(0)), turn: 1, over: false };
+            renderC4(); scheduleC4Ai();
+          } else if (gid === '004-reversi-othello') {
+            const g = Array.from({length:8},()=>Array(8).fill(0));
+            g[3][3]=2; g[3][4]=1; g[4][3]=1; g[4][4]=2;
+            state = { grid: g, turn: 1, over: false };
+            renderReversi(); scheduleReversiAi();
+          } else if (gid === '013-snakes-and-ladders') {
+            const pCount = Math.min(4, Math.max(1, getRt().players || 2));
+            state = { pos: Array(pCount).fill(1), turn: 0, over: false, lastRoll: 0 };
+            renderSnakes(); scheduleSnakesAi();
+          } else if (gid === '099-15-puzzle') {
+            const t = [...Array(15).keys()].map(x=>x+1).concat(0);
+            let e=15;
+            for(let i=0;i<120;i++){
+              const r=Math.floor(e/4),c=e%4,opts=[];
+              if(r>0)opts.push(e-4);if(r<3)opts.push(e+4);if(c>0)opts.push(e-1);if(c<3)opts.push(e+1);
+              const p=opts[Math.floor(Math.random()*opts.length)];
+              [t[e],t[p]]=[t[p],t[e]]; e=p;
+            }
+            state = { tiles: t }; render15();
+          } else {
+            const g = Array.from({length:8},()=>Array(8).fill(0));
+            for(let r=0;r<3;r++)for(let c=0;c<8;c++)if((r+c)%2===1)g[r][c]=2;
+            for(let r=5;r<8;r++)for(let c=0;c<8;c++)if((r+c)%2===1)g[r][c]=1;
+            state = { grid: g, turn: 1, sel: null };
+            renderCheckers(); scheduleCheckersAi();
+          }
+        }
+
+        function checkLine(g,R,C,r,c,p,need) {
+          for(const [dr,dc] of [[0,1],[1,0],[1,1],[1,-1]]){
+            let n=1;
+            for(const s of [-1,1]){let nr=r+dr*s,nc=c+dc*s;while(nr>=0&&nr<R&&nc>=0&&nc<C&&g[nr][nc]===p){n++;nr+=dr*s;nc+=dc*s;}}
+            if(n>=need)return true;
+          }
+          return false;
+        }
+        function dropC4(c) {
+          if (state.over) return;
+          for (let r=5;r>=0;r--) {
+            if (!state.grid[r][c]) {
+              state.grid[r][c]=state.turn; moves++;
+              if (checkLine(state.grid,6,7,r,c,state.turn,4)) {
+                state.over=true; statusEl.textContent = (state.turn===1?'P1':'P2')+' wins!';
+              } else if (state.grid.flat().every(Boolean)) {
+                state.over=true; statusEl.textContent='Draw!';
+              } else {
+                state.turn = state.turn===1?2:1;
+              }
+              renderC4(); scheduleC4Ai(); return;
+            }
+          }
+        }
+        function scheduleC4Ai() {
+          clearAiTimer();
+          if (state.over || !isAutoSeat(state.turn-1)) return;
+          aiTimer = setTimeout(()=>{
+            const cols=[0,1,2,3,4,5,6].filter(c=>state.grid[0][c]===0);
+            if (cols.length) dropC4(cols[Math.floor(Math.random()*cols.length)]);
+          }, getRt().aiDelayMs ?? 320);
+        }
+        function renderC4() {
+          boardEl.style.gridTemplateColumns='repeat(7,1fr)'; boardEl.innerHTML='';
+          statusEl.textContent = state.over ? statusEl.textContent : ("P"+state.turn+(isAutoSeat(state.turn-1)?' (Auto)':' (Manual)')+"'s turn");
+          scoreEl.textContent = 'Moves: '+moves;
+          for(let r=0;r<6;r++)for(let c=0;c<7;c++){
+            const d=document.createElement('button'); d.className='disc-cell p'+state.grid[r][c];
+            d.onclick=()=>dropC4(c); boardEl.appendChild(d);
+          }
+        }
+
+        const DIRS=[[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
+        function flips(r,c,p){
+          if(state.grid[r][c])return[]; const opp=p===1?2:1, out=[];
+          for(const [dr,dc] of DIRS){
+            let nr=r+dr,nc=c+dc,tmp=[];
+            while(nr>=0&&nr<8&&nc>=0&&nc<8&&state.grid[nr][nc]===opp){tmp.push([nr,nc]);nr+=dr;nc+=dc;}
+            if(tmp.length&&nr>=0&&nr<8&&nc>=0&&nc<8&&state.grid[nr][nc]===p)out.push(...tmp);
+          }
+          return out;
+        }
+        function playReversi(r,c){
+          if(state.over)return; const f=flips(r,c,state.turn); if(!f.length)return;
+          state.grid[r][c]=state.turn; f.forEach(([fr,fc])=>state.grid[fr][fc]=state.turn); moves++;
+          const opp=state.turn===1?2:1;
+          const hasOpp=Array.from({length:8},(_,rr)=>Array.from({length:8},(_,cc)=>flips(rr,cc,opp).length>0)).flat().some(Boolean);
+          if(hasOpp) state.turn=opp;
+          else { state.over=true; const b=state.grid.flat().filter(x=>x===1).length,w=state.grid.flat().filter(x=>x===2).length; statusEl.textContent='Done ('+b+'-'+w+')'; }
+          renderReversi(); scheduleReversiAi();
+        }
+        function scheduleReversiAi(){
+          clearAiTimer();
+          if (state.over || !isAutoSeat(state.turn-1)) return;
+          aiTimer = setTimeout(()=>{
+            const cand=[]; for(let rr=0;rr<8;rr++)for(let cc=0;cc<8;cc++)if(flips(rr,cc,state.turn).length)cand.push([rr,cc]);
+            if(cand.length) playReversi(...cand[Math.floor(Math.random()*cand.length)]);
+          }, getRt().aiDelayMs ?? 320);
+        }
+        function renderReversi(){
+          boardEl.style.gridTemplateColumns='repeat(8,1fr)'; boardEl.innerHTML='';
+          const b=state.grid.flat().filter(x=>x===1).length,w=state.grid.flat().filter(x=>x===2).length;
+          scoreEl.textContent='B:'+b+' W:'+w;
+          statusEl.textContent=state.over?statusEl.textContent:(state.turn===1?"Black":"White")+(isAutoSeat(state.turn-1)?' (Auto)':' (Manual)')+"'s turn";
+          for(let r=0;r<8;r++)for(let c=0;c<8;c++){
+            const d=document.createElement('button'); d.className='sq rev p'+state.grid[r][c];
+            d.onclick=()=>playReversi(r,c); boardEl.appendChild(d);
+          }
+        }
+
+        const JUMPS={4:25,13:46,33:49,42:63,50:69,62:81,74:92,27:5,40:3,43:18,54:31,66:45,76:58,89:53,99:41};
+        function rollSnakes(){
+          if(state.over)return;
+          const d=Math.floor(Math.random()*6)+1; state.lastRoll=d; moves++;
+          let next=state.pos[state.turn]+d;
+          if(next<=100) state.pos[state.turn]=JUMPS[next]||next;
+          if(state.pos[state.turn]===100){ state.over=true; statusEl.textContent='P'+(state.turn+1)+' wins!'; renderSnakes(); return; }
+          if(d!==6) state.turn=(state.turn+1)%state.pos.length;
+          renderSnakes(); scheduleSnakesAi();
+        }
+        function scheduleSnakesAi(){
+          clearAiTimer();
+          if(state.over || !isAutoSeat(state.turn)) return;
+          aiTimer = setTimeout(rollSnakes, getRt().aiDelayMs ?? 320);
+        }
+        function renderSnakes(){
+          boardEl.style.gridTemplateColumns='repeat(10,1fr)'; boardEl.innerHTML='';
+          statusEl.textContent=state.over?statusEl.textContent:'P'+(state.turn+1)+(isAutoSeat(state.turn)?' (Auto)':' (Manual)')+' roll '+(state.lastRoll||'-');
+          scoreEl.textContent=state.pos.map((p,i)=>'P'+(i+1)+':'+p).join(' ');
+          const toks=['🔵','🟠','🟢','🟣'];
+          for(let r=9;r>=0;r--){
+            const rev=(9-r)%2===1;
+            for(let c=0;c<10;c++){
+              const n=r*10+(rev?9-c:c)+1;
+              const d=document.createElement('div'); d.className='snk';
+              const pIdx=state.pos.indexOf(n);
+              const tag=pIdx>=0?toks[pIdx]:(JUMPS[n]?(JUMPS[n]>n?'🪜':'🐍'):'');
+              d.innerHTML='<span>'+n+'</span><span>'+tag+'</span>'; boardEl.appendChild(d);
+            }
+          }
+        }
+
+        function render15(){
+          boardEl.style.gridTemplateColumns='repeat(4,1fr)'; boardEl.innerHTML='';
+          scoreEl.textContent='Moves: '+moves;
+          statusEl.textContent = state.tiles.slice(0,15).every((v,i)=>v===i+1) ? 'Solved!' : 'Order 1–15';
+          state.tiles.forEach((v,i)=>{
+            const b=document.createElement('button'); b.className='tile'+(v===0?' empty':''); b.textContent=v||'';
+            b.onclick=()=>{
+              const e=state.tiles.indexOf(0);
+              if(Math.abs(Math.floor(i/4)-Math.floor(e/4))+Math.abs(i%4-e%4)===1){
+                [state.tiles[i],state.tiles[e]]=[state.tiles[e],state.tiles[i]]; moves++; render15();
+              }
+            };
+            boardEl.appendChild(b);
+          });
+        }
+
+        function scheduleCheckersAi(){
+          clearAiTimer();
+          if(!isAutoSeat(state.turn-1)) return;
+          aiTimer = setTimeout(()=>{
+            const pieces=[];
+            for(let r=0;r<8;r++)for(let c=0;c<8;c++)if(state.grid[r][c]===state.turn)pieces.push([r,c]);
+            for(const [r,c] of pieces){
+              for(const [dr,dc] of [[-1,-1],[-1,1],[1,-1],[1,1]]){
+                const nr=r+dr,nc=c+dc;
+                if(nr>=0&&nr<8&&nc>=0&&nc<8&&!state.grid[nr][nc]){
+                  state.grid[nr][nc]=state.turn; state.grid[r][c]=0; state.turn=state.turn===1?2:1; moves++; renderCheckers(); scheduleCheckersAi(); return;
+                }
+              }
+            }
+          }, getRt().aiDelayMs ?? 320);
+        }
+        function renderCheckers(){
+          boardEl.style.gridTemplateColumns='repeat(8,1fr)'; boardEl.innerHTML='';
+          scoreEl.textContent='Moves: '+moves;
+          statusEl.textContent=(state.turn===1?'Red':'Black')+(isAutoSeat(state.turn-1)?' (Auto)':' (Manual)')+"'s turn";
+          for(let r=0;r<8;r++)for(let c=0;c<8;c++){
+            const d=document.createElement('button');
+            const sel=state.sel&&state.sel[0]===r&&state.sel[1]===c;
+            d.className='sq chk '+((r+c)%2===0?'l':'d')+(sel?' sel':'');
+            const v=state.grid[r][c];
+            d.textContent=v===1?'🔴':v===2?'⚫':'';
+            d.onclick=()=>{
+              if(state.sel){
+                const [sr,sc]=state.sel;
+                if(!v && (r+c)%2===1 && Math.abs(r-sr)<=2){
+                  state.grid[r][c]=state.grid[sr][sc]; state.grid[sr][sc]=0;
+                  if(Math.abs(r-sr)===2) state.grid[(r+sr)>>1][(c+sc)>>1]=0;
+                  state.sel=null; state.turn=state.turn===1?2:1; moves++; renderCheckers(); scheduleCheckersAi(); return;
+                }
+                state.sel=null; renderCheckers();
+              } else if(v===state.turn){ state.sel=[r,c]; renderCheckers(); }
+            };
+            boardEl.appendChild(d);
+          }
+        }
+
+        document.getElementById('actionBtn').onclick = () => { if (gid==='013-snakes-and-ladders') rollSnakes(); else initGame(); };
+        document.getElementById('resetBtn').onclick = initGame;
+        window.addEventListener('game:reset', initGame);
+        window.addEventListener('game:config', () => {
+          if (gid==='005-connect-four') { renderC4(); scheduleC4Ai(); }
+          else if (gid==='004-reversi-othello') { renderReversi(); scheduleReversiAi(); }
+          else if (gid==='013-snakes-and-ladders') { renderSnakes(); scheduleSnakesAi(); }
+          else if (gid==='002-checkers-draughts') { renderCheckers(); scheduleCheckersAi(); }
+        });
+        initGame();
+        
+  </script>
+  <script src="../../assets/runtime-controls.js"></script>
 </body>
 </html>
