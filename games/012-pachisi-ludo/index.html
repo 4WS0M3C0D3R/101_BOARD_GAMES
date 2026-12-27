@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Ludo — 101 Board Games</title>
+  <title>Ludo (Pachisi) — 101 Board Games</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -11,11 +11,11 @@
       --border: #334155;
       --text: #f1f5f9;
       --muted: #94a3b8;
+      --accent: #38bdf8;
       --red: #ef4444;
       --green: #22c55e;
       --yellow: #eab308;
       --blue: #3b82f6;
-      --safe: #475569;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     body {
@@ -31,20 +31,20 @@
     }
     .topbar {
       width: 100%;
-      max-width: 520px;
+      max-width: 540px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
     }
     .back {
-      color: #38bdf8;
+      color: var(--accent);
       text-decoration: none;
       font-weight: 600;
       font-size: 0.92rem;
     }
-    .controls { display: flex; gap: 6px; align-items: center; }
-    select, button {
+    .controls { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    select, button, input[type="text"] {
       background: var(--panel);
       color: var(--text);
       border: 1px solid var(--border);
@@ -52,17 +52,22 @@
       padding: 6px 10px;
       font-size: 0.85rem;
       font-weight: 600;
-      cursor: pointer;
     }
+    button { cursor: pointer; }
     button.primary {
-      background: #38bdf8;
+      background: var(--accent);
       color: #0f172a;
-      border-color: #38bdf8;
+      border-color: var(--accent);
+    }
+    button.danger {
+      background: rgba(239, 68, 68, 0.18);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.4);
     }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
     .hud {
       width: 100%;
-      max-width: 520px;
+      max-width: 540px;
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -72,18 +77,18 @@
       align-items: center;
       gap: 10px;
     }
-    .turn-info { display: flex; flex-direction: column; gap: 2px; }
+    .turn-info { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
     .turn-title { font-weight: 700; font-size: 1rem; display: flex; align-items: center; gap: 8px; }
-    .dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
-    .hint { font-size: 0.8rem; color: var(--muted); }
-    .dice-box { display: flex; align-items: center; gap: 10px; }
+    .dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+    .hint { font-size: 0.8rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .dice-box { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
     .dice {
       width: 48px;
       height: 48px;
       border-radius: 10px;
       background: #f8fafc;
       color: #0f172a;
-      font-size: 1.5rem;
+      font-size: 1.8rem;
       font-weight: 800;
       display: flex;
       align-items: center;
@@ -91,21 +96,24 @@
       box-shadow: 0 3px 10px rgba(0,0,0,0.35);
       user-select: none;
     }
-    .dice.rolling { animation: shake 0.25s infinite; }
+    .dice.rolling { animation: shake 0.22s infinite; }
     @keyframes shake {
-      0% { transform: rotate(-6deg) scale(1.05); }
-      50% { transform: rotate(6deg) scale(0.95); }
-      100% { transform: rotate(-6deg) scale(1.05); }
+      0% { transform: rotate(-7deg) scale(1.06); }
+      50% { transform: rotate(7deg) scale(0.94); }
+      100% { transform: rotate(-7deg) scale(1.06); }
     }
     .board-wrap {
       width: 100%;
-      max-width: 520px;
+      max-width: 540px;
       aspect-ratio: 1 / 1;
       background: #1e293b;
       border: 2px solid var(--border);
       border-radius: 12px;
       padding: 4px;
+      transition: background 0.2s;
     }
+    .board-wrap.theme-classic { background: #e2e8f0; border-color: #94a3b8; }
+    .board-wrap.theme-wood { background: #78350f; border-color: #451a03; }
     .board {
       width: 100%;
       height: 100%;
@@ -115,6 +123,8 @@
       gap: 1px;
       background: #0f172a;
     }
+    .theme-classic .board { background: #94a3b8; }
+    .theme-wood .board { background: #451a03; }
     .cell {
       background: #1e293b;
       position: relative;
@@ -123,23 +133,32 @@
       justify-content: center;
       font-size: 0.65rem;
     }
+    .theme-classic .cell { background: #f8fafc; }
+    .theme-wood .cell { background: #fef3c7; }
+
     .yard-red { background: rgba(239, 68, 68, 0.22); }
     .yard-green { background: rgba(34, 197, 94, 0.22); }
     .yard-yellow { background: rgba(234, 179, 8, 0.22); }
     .yard-blue { background: rgba(59, 130, 246, 0.22); }
+    .theme-classic .yard-red, .theme-wood .yard-red { background: rgba(239, 68, 68, 0.35); }
+    .theme-classic .yard-green, .theme-wood .yard-green { background: rgba(34, 197, 94, 0.35); }
+    .theme-classic .yard-yellow, .theme-wood .yard-yellow { background: rgba(234, 179, 8, 0.35); }
+    .theme-classic .yard-blue, .theme-wood .yard-blue { background: rgba(59, 130, 246, 0.35); }
 
-    .path-red { background: rgba(239, 68, 68, 0.42); }
-    .path-green { background: rgba(34, 197, 94, 0.42); }
-    .path-yellow { background: rgba(234, 179, 8, 0.42); }
-    .path-blue { background: rgba(59, 130, 246, 0.42); }
+    .path-red { background: rgba(239, 68, 68, 0.45); }
+    .path-green { background: rgba(34, 197, 94, 0.45); }
+    .path-yellow { background: rgba(234, 179, 8, 0.45); }
+    .path-blue { background: rgba(59, 130, 246, 0.45); }
 
     .safe::after {
       content: "★";
-      color: rgba(241, 245, 249, 0.45);
-      font-size: 0.75rem;
+      color: rgba(241, 245, 249, 0.55);
+      font-size: 0.78rem;
       position: absolute;
       pointer-events: none;
     }
+    .theme-classic .safe::after, .theme-wood .safe::after { color: rgba(15, 23, 42, 0.45); }
+
     .home-center {
       background: conic-gradient(
         from 45deg,
@@ -153,8 +172,8 @@
       width: 72%;
       height: 72%;
       border-radius: 50%;
-      background: rgba(15, 23, 42, 0.65);
-      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(15, 23, 42, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.25);
     }
     .tokens {
       position: absolute;
@@ -183,16 +202,16 @@
     .token.yellow { background: var(--yellow); }
     .token.blue { background: var(--blue); }
     .token.movable {
-      animation: pulse 0.7s infinite alternate;
-      box-shadow: 0 0 0 3px #ffffff, 0 0 10px #38bdf8;
+      animation: pulse 0.65s infinite alternate;
+      box-shadow: 0 0 0 3px #ffffff, 0 0 12px var(--accent);
     }
     @keyframes pulse {
-      from { transform: scale(0.95); }
-      to { transform: scale(1.18); }
+      from { transform: scale(0.92); }
+      to { transform: scale(1.2); }
     }
     .scoreboard {
       width: 100%;
-      max-width: 520px;
+      max-width: 540px;
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 6px;
@@ -202,24 +221,80 @@
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 6px 8px;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       display: flex;
       flex-direction: column;
       gap: 2px;
     }
-    .p-card.active { border-color: #38bdf8; }
+    .p-card.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+    .p-card.inactive { opacity: 0.35; }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 460px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .modal h3 { font-size: 1.05rem; }
+    .section {
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.86rem;
+    }
+    .player-cfg {
+      display: grid;
+      grid-template-columns: 14px 1fr 110px;
+      align-items: center;
+      gap: 8px;
+    }
+    .toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .toggle input { width: 16px; height: 16px; accent-color: var(--accent); }
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 4px;
+    }
   </style>
 </head>
 <body>
   <div class="topbar">
     <a class="back" href="../../index.html">← Launcher</a>
     <div class="controls">
-      <select id="mode">
-        <option value="1v3">1P vs 3 AI</option>
-        <option value="2v2">2P + 2 AI</option>
-        <option value="4p">4P Pass &amp; Play</option>
-      </select>
-      <button id="newGameBtn">New Game</button>
+      <button id="settingsBtn">⚙ Settings</button>
+      <button id="newGameBtn" class="primary">New Game</button>
     </div>
   </div>
 
@@ -237,14 +312,73 @@
     </div>
   </div>
 
-  <div class="board-wrap">
+  <div id="boardWrap" class="board-wrap">
     <div id="board" class="board"></div>
   </div>
 
   <div id="scoreboard" class="scoreboard"></div>
 
+  <!-- Customization Modal -->
+  <div id="settingsModal" class="modal-backdrop">
+    <div class="modal">
+      <h3>⚙ Customize Ludo Match</h3>
+
+      <div class="section">
+        <div class="row">
+          <label>Board Theme</label>
+          <select id="cfgTheme">
+            <option value="dark">Dark Slate</option>
+            <option value="classic">Classic Light</option>
+            <option value="wood">Warm Wood</option>
+          </select>
+        </div>
+        <div class="row">
+          <label>AI Difficulty</label>
+          <select id="cfgDifficulty">
+            <option value="easy">Easy (Casual)</option>
+            <option value="medium">Medium (Tactical)</option>
+            <option value="hard">Hard (Danger-Aware)</option>
+          </select>
+        </div>
+        <div class="row">
+          <label>Animation Speed</label>
+          <select id="cfgSpeed">
+            <option value="normal">Normal</option>
+            <option value="fast">Fast</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="section">
+        <strong>Players</strong>
+        <div id="playerCfgList" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+
+      <div class="section">
+        <strong>House Rules</strong>
+        <label class="toggle"><input type="checkbox" id="cfgExitAny" /> Allow leaving yard on 1 or 6 (default: 6 only)</label>
+        <label class="toggle"><input type="checkbox" id="cfgSafeStars" /> Protect tokens on Star (★) squares</label>
+        <label class="toggle"><input type="checkbox" id="cfgTripleSix" /> Forfeit turn after three consecutive 6s</label>
+        <label class="toggle"><input type="checkbox" id="cfgBonusCapture" /> Bonus roll on Capture</label>
+        <label class="toggle"><input type="checkbox" id="cfgBonusHome" /> Bonus roll on Reaching Home</label>
+        <label class="toggle"><input type="checkbox" id="cfgAutoMove" /> Auto-move when only 1 token can move</label>
+      </div>
+
+      <div class="section">
+        <div class="row">
+          <span>Saved Win Counters</span>
+          <button id="resetStatsBtn" class="danger">Reset Stats</button>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button id="closeSettingsBtn">Cancel</button>
+        <button id="applySettingsBtn" class="primary">Apply &amp; Start</button>
+      </div>
+    </div>
+  </div>
+
   <script>
-    // 52-tile outer track coordinates [row, col] clockwise starting from Red's start square (6,1)
     const MAIN_TRACK = [
       [6,1],[6,2],[6,3],[6,4],[6,5],
       [5,6],[4,6],[3,6],[2,6],[1,6],[0,6],
@@ -274,30 +408,83 @@
       blue:   [[11,2],[11,3],[12,2],[12,3]]
     };
 
-    const PLAYERS = [
-      { id: 'red',    name: 'Red',    color: '#ef4444', startIdx: 0 },
-      { id: 'green',  name: 'Green',  color: '#22c55e', startIdx: 13 },
-      { id: 'yellow', name: 'Yellow', color: '#eab308', startIdx: 26 },
-      { id: 'blue',   name: 'Blue',   color: '#3b82f6', startIdx: 39 }
+    const BASE_PLAYERS = [
+      { id: 'red',    color: '#ef4444', startIdx: 0 },
+      { id: 'green',  color: '#22c55e', startIdx: 13 },
+      { id: 'yellow', color: '#eab308', startIdx: 26 },
+      { id: 'blue',   color: '#3b82f6', startIdx: 39 }
     ];
 
-    // Safe indices on MAIN_TRACK (4 colored starts + 4 star squares)
-    const SAFE_TRACK_INDICES = new Set([0, 8, 13, 21, 26, 34, 39, 47]);
+    const SAFE_START_INDICES = new Set([0, 13, 26, 39]);
+    const SAFE_STAR_INDICES = new Set([8, 21, 34, 47]);
     const DICE_ICONS = ['🎲','⚀','⚁','⚂','⚃','⚄','⚅'];
 
+    const DEFAULT_SETTINGS = {
+      theme: 'dark',
+      difficulty: 'hard',
+      speed: 'normal',
+      rules: {
+        exitOnOneOrSix: false,
+        safeStars: true,
+        tripleSixForfeit: true,
+        bonusOnCapture: true,
+        bonusOnHome: true,
+        autoMoveSingle: true
+      },
+      players: [
+        { name: 'Red',    type: 'human' },
+        { name: 'Green',  type: 'ai' },
+        { name: 'Yellow', type: 'ai' },
+        { name: 'Blue',   type: 'ai' }
+      ]
+    };
+
+    let settings = loadSettings();
     let state = null;
     let aiTimer = null;
 
+    function loadSettings() {
+      try {
+        const saved = JSON.parse(localStorage.getItem('ludo_settings_v2') || 'null');
+        if (!saved) return structuredClone(DEFAULT_SETTINGS);
+        return {
+          ...structuredClone(DEFAULT_SETTINGS),
+          ...saved,
+          rules: { ...DEFAULT_SETTINGS.rules, ...(saved.rules || {}) },
+          players: saved.players?.length === 4 ? saved.players : structuredClone(DEFAULT_SETTINGS.players)
+        };
+      } catch (_) {
+        return structuredClone(DEFAULT_SETTINGS);
+      }
+    }
+
+    function saveSettings() {
+      try { localStorage.setItem('ludo_settings_v2', JSON.stringify(settings)); } catch (_) {}
+    }
+
     function loadWins() {
       try {
-        return JSON.parse(localStorage.getItem('ludo_wins_v1') || '{"red":0,"green":0,"yellow":0,"blue":0}');
+        return JSON.parse(localStorage.getItem('ludo_wins_v2') || '{"red":0,"green":0,"yellow":0,"blue":0}');
       } catch (_) {
         return { red: 0, green: 0, yellow: 0, blue: 0 };
       }
     }
 
     function saveWins(wins) {
-      try { localStorage.setItem('ludo_wins_v1', JSON.stringify(wins)); } catch (_) {}
+      try { localStorage.setItem('ludo_wins_v2', JSON.stringify(wins)); } catch (_) {}
+    }
+
+    function isSafeTrack(idx) {
+      if (SAFE_START_INDICES.has(idx)) return true;
+      if (settings.rules.safeStars && SAFE_STAR_INDICES.has(idx)) return true;
+      return false;
+    }
+
+    function applyTheme() {
+      const wrap = document.getElementById('boardWrap');
+      wrap.classList.remove('theme-classic', 'theme-wood');
+      if (settings.theme === 'classic') wrap.classList.add('theme-classic');
+      if (settings.theme === 'wood') wrap.classList.add('theme-wood');
     }
 
     function buildStaticBoard() {
@@ -309,14 +496,12 @@
           cell.className = 'cell';
           cell.dataset.rc = `${r},${c}`;
 
-          // 6x6 corner yards
           if (r < 6 && c < 6) cell.classList.add('yard-red');
           else if (r < 6 && c > 8) cell.classList.add('yard-green');
           else if (r > 8 && c > 8) cell.classList.add('yard-yellow');
           else if (r > 8 && c < 6) cell.classList.add('yard-blue');
           else if (r >= 6 && r <= 8 && c >= 6 && c <= 8) cell.classList.add('home-center');
 
-          // Home lanes & start cells
           if (r === 7 && c >= 1 && c <= 5) cell.classList.add('path-red');
           if (c === 7 && r >= 1 && r <= 5) cell.classList.add('path-green');
           if (r === 7 && c >= 9 && c <= 13) cell.classList.add('path-yellow');
@@ -331,7 +516,6 @@
             cell.classList.add('safe');
           }
 
-          // Yard token slots
           for (const pid of Object.keys(YARD_COORDS)) {
             if (YARD_COORDS[pid].some(([yr, yc]) => yr === r && yc === c)) {
               const slot = document.createElement('div');
@@ -348,25 +532,34 @@
       }
     }
 
+    function getActiveIndices() {
+      return settings.players
+        .map((p, idx) => (p.type !== 'off' ? idx : -1))
+        .filter(idx => idx !== -1);
+    }
+
     function initGame() {
       clearTimeout(aiTimer);
-      const mode = document.getElementById('mode').value;
-      const aiMap = {
-        '1v3': [false, true, true, true],
-        '2v2': [false, true, false, true],
-        '4p':  [false, false, false, false]
-      }[mode];
+      applyTheme();
+
+      const activeIndices = getActiveIndices();
+      if (activeIndices.length < 2) {
+        settings.players[0].type = 'human';
+        settings.players[1].type = 'ai';
+        activeIndices.push(0, 1);
+      }
 
       state = {
-        turn: 0,
+        turn: activeIndices[0],
         dice: null,
-        phase: 'ROLL', // ROLL | MOVE | OVER
+        phase: 'ROLL',
         consecutiveSixes: 0,
         winner: null,
-        players: PLAYERS.map((p, idx) => ({
-          ...p,
-          isAI: aiMap[idx],
-          // step: -1 = in yard, 0..50 = outer track steps from player's start, 51..56 = home lane (56 = finished)
+        players: BASE_PLAYERS.map((bp, idx) => ({
+          ...bp,
+          name: settings.players[idx].name || bp.id.toUpperCase(),
+          type: settings.players[idx].type,
+          isAI: settings.players[idx].type === 'ai',
           tokens: [-1, -1, -1, -1]
         }))
       };
@@ -375,7 +568,7 @@
     }
 
     function getTrackIndex(playerIdx, step) {
-      return (PLAYERS[playerIdx].startIdx + step) % 52;
+      return (BASE_PLAYERS[playerIdx].startIdx + step) % 52;
     }
 
     function getTokenCoord(playerIdx, tokenIdx) {
@@ -388,12 +581,17 @@
 
     function getMovableTokens(playerIdx, diceVal) {
       const p = state.players[playerIdx];
+      const canExit = diceVal === 6 || (settings.rules.exitOnOneOrSix && diceVal === 1);
       const movable = [];
       p.tokens.forEach((step, idx) => {
-        if (step === -1 && diceVal === 6) movable.push(idx);
+        if (step === -1 && canExit) movable.push(idx);
         else if (step >= 0 && step + diceVal <= 56) movable.push(idx);
       });
       return movable;
+    }
+
+    function delay(ms) {
+      return settings.speed === 'fast' ? Math.max(120, Math.floor(ms * 0.45)) : ms;
     }
 
     function rollDice() {
@@ -412,10 +610,10 @@
         if (val === 6) state.consecutiveSixes++;
         else state.consecutiveSixes = 0;
 
-        if (state.consecutiveSixes === 3) {
+        if (settings.rules.tripleSixForfeit && state.consecutiveSixes === 3) {
           state.consecutiveSixes = 0;
           setHint(`${state.players[state.turn].name} rolled three 6s! Turn forfeited.`);
-          setTimeout(nextTurn, 750);
+          setTimeout(nextTurn, delay(700));
           return;
         }
 
@@ -423,51 +621,87 @@
         if (!movable.length) {
           setHint(`Rolled ${val} — no valid moves.`);
           renderAll();
-          setTimeout(nextTurn, 750);
+          setTimeout(nextTurn, delay(650));
           return;
         }
 
         state.phase = 'MOVE';
         renderAll();
 
-        // Auto-move if only 1 distinct option exists for human, or run AI
-        const uniqueSteps = new Set(movable.map(i => state.players[state.turn].tokens[i]));
-        if (state.players[state.turn].isAI) {
-          aiTimer = setTimeout(() => chooseAIMove(movable), 500);
-        } else if (uniqueSteps.size === 1) {
-          setTimeout(() => executeMove(movable[0]), 350);
+        const p = state.players[state.turn];
+        const uniqueSteps = new Set(movable.map(i => p.tokens[i]));
+        if (p.isAI) {
+          aiTimer = setTimeout(() => chooseAIMove(movable), delay(480));
+        } else if (settings.rules.autoMoveSingle && uniqueSteps.size === 1) {
+          setTimeout(() => executeMove(movable[0]), delay(320));
         } else {
           setHint(`Rolled ${val} — tap a highlighted token.`);
         }
-      }, 280);
+      }, delay(260));
+    }
+
+    function countOpponentsAt(playerIdx, trackIdx) {
+      let count = 0;
+      for (let op = 0; op < 4; op++) {
+        if (op === playerIdx || state.players[op].type === 'off') continue;
+        state.players[op].tokens.forEach(opStep => {
+          if (opStep >= 0 && opStep <= 50 && getTrackIndex(op, opStep) === trackIdx) count++;
+        });
+      }
+      return count;
+    }
+
+    function dangerScoreAt(playerIdx, trackIdx) {
+      if (isSafeTrack(trackIdx)) return 0;
+      let danger = 0;
+      for (let op = 0; op < 4; op++) {
+        if (op === playerIdx || state.players[op].type === 'off') continue;
+        state.players[op].tokens.forEach(opStep => {
+          if (opStep >= 0 && opStep <= 50) {
+            const opTrack = getTrackIndex(op, opStep);
+            const dist = (trackIdx - opTrack + 52) % 52;
+            if (dist >= 1 && dist <= 6) danger += (7 - dist) * 6;
+          }
+        });
+      }
+      return danger;
     }
 
     function chooseAIMove(movable) {
+      if (settings.difficulty === 'easy') {
+        const pick = movable[Math.floor(Math.random() * movable.length)];
+        executeMove(pick);
+        return;
+      }
+
       const pIdx = state.turn;
       const dice = state.dice;
       let bestToken = movable[0];
-      let bestScore = -999;
+      let bestScore = -9999;
 
       for (const tIdx of movable) {
         const cur = state.players[pIdx].tokens[tIdx];
         const next = cur === -1 ? 0 : cur + dice;
-        let score = next;
+        let score = next * 0.8;
 
-        if (cur === -1) score += 45; // Bring token out of yard
-        if (next === 56) score += 90; // Reach home
-        if (next >= 51 && cur < 51) score += 40; // Enter safe home stretch
+        if (cur === -1) score += 50;
+        if (next === 56) score += 120;
+        if (next >= 51 && cur < 51) score += 55;
 
         if (next <= 50) {
-          const trackIdx = getTrackIndex(pIdx, next);
-          if (SAFE_TRACK_INDICES.has(trackIdx)) score += 25;
-          // Check capture opportunity
-          for (let op = 0; op < 4; op++) {
-            if (op === pIdx) continue;
-            state.players[op].tokens.forEach(opStep => {
-              if (opStep >= 0 && opStep <= 50 && getTrackIndex(op, opStep) === trackIdx && !SAFE_TRACK_INDICES.has(trackIdx)) {
-                score += 110;
-              }
-            });
+          const nextTrack = getTrackIndex(pIdx, next);
+          if (isSafeTrack(nextTrack)) score += 30;
+
+          if (!isSafeTrack(nextTrack) && countOpponentsAt(pIdx, nextTrack) > 0) {
+            score += 130;
+          }
+
+          if (settings.difficulty === 'hard') {
+            if (cur >= 0 && cur <= 50) {
+              const curTrack = getTrackIndex(pIdx, cur);
+              score += dangerScoreAt(pIdx, curTrack) * 1.1; // Reward escaping danger
+            }
+            score -= dangerScoreAt(pIdx, nextTrack); // Penalize landing in danger
           }
         }
 
@@ -493,12 +727,11 @@
       let captured = false;
       let reachedHome = (next === 56 && cur !== 56);
 
-      // Check capture on main track
       if (next <= 50) {
         const trackIdx = getTrackIndex(pIdx, next);
-        if (!SAFE_TRACK_INDICES.has(trackIdx)) {
+        if (!isSafeTrack(trackIdx)) {
           for (let op = 0; op < 4; op++) {
-            if (op === pIdx) continue;
+            if (op === pIdx || state.players[op].type === 'off') continue;
             state.players[op].tokens.forEach((opStep, opTok) => {
               if (opStep >= 0 && opStep <= 50 && getTrackIndex(op, opStep) === trackIdx) {
                 state.players[op].tokens[opTok] = -1;
@@ -509,7 +742,6 @@
         }
       }
 
-      // Check win condition
       if (p.tokens.every(s => s === 56)) {
         state.phase = 'OVER';
         state.winner = p;
@@ -521,8 +753,12 @@
         return;
       }
 
-      // Bonus roll on 6, capture, or reaching home
-      if (state.dice === 6 || captured || reachedHome) {
+      const getsBonus =
+        state.dice === 6 ||
+        (captured && settings.rules.bonusOnCapture) ||
+        (reachedHome && settings.rules.bonusOnHome);
+
+      if (getsBonus) {
         state.phase = 'ROLL';
         state.dice = null;
         renderAll();
@@ -534,7 +770,9 @@
     }
 
     function nextTurn() {
-      state.turn = (state.turn + 1) % 4;
+      const active = getActiveIndices();
+      const curPos = active.indexOf(state.turn);
+      state.turn = active[(curPos + 1) % active.length];
       state.phase = 'ROLL';
       state.dice = null;
       state.consecutiveSixes = 0;
@@ -546,7 +784,7 @@
       const p = state.players[state.turn];
       if (state.phase === 'ROLL' && p.isAI) {
         setHint(`${p.name} (AI) is thinking...`);
-        aiTimer = setTimeout(rollDice, 550);
+        aiTimer = setTimeout(rollDice, delay(520));
       } else if (state.phase === 'ROLL') {
         setHint(`Tap Roll Dice for ${p.name}`);
       }
@@ -567,7 +805,6 @@
       rollBtn.disabled = !(state.phase === 'ROLL' && !active.isAI);
       if (state.dice === null) document.getElementById('diceFace').textContent = '🎲';
 
-      // Clear existing tokens
       document.querySelectorAll('.tokens').forEach(el => {
         el.innerHTML = '';
         el.classList.remove('multi');
@@ -579,6 +816,7 @@
 
       const cellMap = {};
       state.players.forEach((p, pIdx) => {
+        if (p.type === 'off') return;
         p.tokens.forEach((step, tIdx) => {
           const [r, c] = getTokenCoord(pIdx, tIdx);
           const key = `${r},${c}`;
@@ -599,13 +837,13 @@
         });
       }
 
-      // Render scoreboard
       const wins = loadWins();
       document.getElementById('scoreboard').innerHTML = state.players.map((p, idx) => {
         const homeCount = p.tokens.filter(s => s === 56).length;
+        const inactive = p.type === 'off';
         return `
-          <div class="p-card ${idx === state.turn ? 'active' : ''}">
-            <strong style="color:${p.color}">${p.name} ${p.isAI ? '(AI)' : ''}</strong>
+          <div class="p-card ${idx === state.turn && !inactive ? 'active' : ''} ${inactive ? 'inactive' : ''}">
+            <strong style="color:${p.color}">${p.name} ${p.isAI ? '(AI)' : inactive ? '(Off)' : ''}</strong>
             <span>Home: ${homeCount}/4</span>
             <span style="color:var(--muted)">Wins: ${wins[p.id] || 0}</span>
           </div>
@@ -613,9 +851,66 @@
       }).join('');
     }
 
+    // Modal wiring
+    function openSettings() {
+      document.getElementById('cfgTheme').value = settings.theme;
+      document.getElementById('cfgDifficulty').value = settings.difficulty;
+      document.getElementById('cfgSpeed').value = settings.speed;
+      document.getElementById('cfgExitAny').checked = settings.rules.exitOnOneOrSix;
+      document.getElementById('cfgSafeStars').checked = settings.rules.safeStars;
+      document.getElementById('cfgTripleSix').checked = settings.rules.tripleSixForfeit;
+      document.getElementById('cfgBonusCapture').checked = settings.rules.bonusOnCapture;
+      document.getElementById('cfgBonusHome').checked = settings.rules.bonusOnHome;
+      document.getElementById('cfgAutoMove').checked = settings.rules.autoMoveSingle;
+
+      const list = document.getElementById('playerCfgList');
+      list.innerHTML = settings.players.map((p, idx) => `
+        <div class="player-cfg">
+          <span class="dot" style="background:${BASE_PLAYERS[idx].color}"></span>
+          <input type="text" id="pName${idx}" value="${p.name}" maxlength="12" />
+          <select id="pType${idx}">
+            <option value="human" ${p.type === 'human' ? 'selected' : ''}>Human</option>
+            <option value="ai" ${p.type === 'ai' ? 'selected' : ''}>AI Bot</option>
+            <option value="off" ${p.type === 'off' ? 'selected' : ''}>Off</option>
+          </select>
+        </div>
+      `).join('');
+
+      document.getElementById('settingsModal').classList.add('open');
+    }
+
+    function applySettings() {
+      settings.theme = document.getElementById('cfgTheme').value;
+      settings.difficulty = document.getElementById('cfgDifficulty').value;
+      settings.speed = document.getElementById('cfgSpeed').value;
+      settings.rules.exitOnOneOrSix = document.getElementById('cfgExitAny').checked;
+      settings.rules.safeStars = document.getElementById('cfgSafeStars').checked;
+      settings.rules.tripleSixForfeit = document.getElementById('cfgTripleSix').checked;
+      settings.rules.bonusOnCapture = document.getElementById('cfgBonusCapture').checked;
+      settings.rules.bonusOnHome = document.getElementById('cfgBonusHome').checked;
+      settings.rules.autoMoveSingle = document.getElementById('cfgAutoMove').checked;
+
+      settings.players = settings.players.map((_, idx) => ({
+        name: document.getElementById(`pName${idx}`).value.trim() || BASE_PLAYERS[idx].id.toUpperCase(),
+        type: document.getElementById(`pType${idx}`).value
+      }));
+
+      saveSettings();
+      document.getElementById('settingsModal').classList.remove('open');
+      initGame();
+    }
+
     document.getElementById('rollBtn').addEventListener('click', rollDice);
     document.getElementById('newGameBtn').addEventListener('click', initGame);
-    document.getElementById('mode').addEventListener('change', initGame);
+    document.getElementById('settingsBtn').addEventListener('click', openSettings);
+    document.getElementById('closeSettingsBtn').addEventListener('click', () => {
+      document.getElementById('settingsModal').classList.remove('open');
+    });
+    document.getElementById('applySettingsBtn').addEventListener('click', applySettings);
+    document.getElementById('resetStatsBtn').addEventListener('click', () => {
+      saveWins({ red: 0, green: 0, yellow: 0, blue: 0 });
+      renderAll();
+    });
 
     buildStaticBoard();
     initGame();

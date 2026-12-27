@@ -1,14 +1,19 @@
 package com.neo.boardgames101
 
 import android.annotation.SuppressLint
+import android.app.DownloadManager
+import android.net.Uri
 import android.os.Bundle
+import android.os.Environment
 import android.util.Log
+import android.webkit.URLUtil
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.webkit.WebViewAssetLoader
 
@@ -46,6 +51,25 @@ class MainActivity : AppCompatActivity() {
                         "BoardGames101",
                         "WebView error ${error?.errorCode}: ${error?.description} (${request?.url})"
                     )
+                }
+            }
+
+            setDownloadListener { url, _, contentDisposition, mimeType, _ ->
+                try {
+                    val request = DownloadManager.Request(Uri.parse(url)).apply {
+                        setTitle("101 Board Games Update")
+                        setDescription("Downloading release APK")
+                        setMimeType(mimeType)
+                        setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+                        val fileName = URLUtil.guessFileName(url, contentDisposition, mimeType)
+                        setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, fileName)
+                    }
+                    val dm = getSystemService(DOWNLOAD_SERVICE) as DownloadManager
+                    dm.enqueue(request)
+                    Toast.makeText(this@MainActivity, "Downloading update to Downloads...", Toast.LENGTH_SHORT).show()
+                } catch (e: Exception) {
+                    Log.e("BoardGames101", "Download failed: ${e.message}", e)
+                    Toast.makeText(this@MainActivity, "Update download failed", Toast.LENGTH_SHORT).show()
                 }
             }
 
