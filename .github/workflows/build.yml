@@ -34,8 +34,53 @@ jobs:
           name: web-launcher
           path: www/
 
-  build-android:
+  create-release:
     needs: prepare-web
+    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Resolve release tag
+        id: version
+        env:
+          GITHUB_REF_NAME: ${{ github.ref_name }}
+          RUN_NUMBER: ${{ github.run_number }}
+          INPUT_TAG: ${{ inputs.release_tag }}
+        run: |
+          if [[ "$GITHUB_REF_NAME" == v* ]]; then
+            TAG="$GITHUB_REF_NAME"
+          elif [ -n "$INPUT_TAG" ]; then
+            TAG="$INPUT_TAG"
+          else
+            TAG="v1.0.0-ci.${RUN_NUMBER}"
+          fi
+          TAG_WITH_V="v${TAG#v}"
+          echo "tag=$TAG_WITH_V" >> "$GITHUB_OUTPUT"
+      - name: Ensure GitHub Release exists
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.version.outputs.tag }}
+          REPO: ${{ github.repository }}
+          TARGET_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
+            exit 0
+          fi
+          PRERELEASE_FLAG=""
+          if [[ "$TAG" == *"-ci."* ]]; then
+            PRERELEASE_FLAG="--prerelease"
+          fi
+          gh release create "$TAG" \
+            --repo "$REPO" \
+            --target "$TARGET_SHA" \
+            --title "$TAG" \
+            --notes "Automated release $TAG for ALL IN ONE GAMES." \
+            $PRERELEASE_FLAG || gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1
+
+  build-android:
+    needs: [prepare-web, create-release]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -81,7 +126,7 @@ jobs:
             TAG="v1.0.0-ci.${RUN_NUMBER}"
           fi
           VER="${TAG#v}"
-          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "tag=v${VER}" >> "$GITHUB_OUTPUT"
           echo "version_name=$VER" >> "$GITHUB_ENV"
           echo "version_code=$RUN_NUMBER" >> "$GITHUB_ENV"
       - name: Build Signed Debug APK
@@ -97,12 +142,29 @@ jobs:
         with:
           name: all-in-one-games-apk
           path: android/app/build/outputs/apk/debug/*.apk
+      - name: Publish APK immediately to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.version.outputs.tag }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          APK_SRC=$(find android/app/build/outputs/apk/debug -type f -name "*.apk" | head -n 1 || true)
+          if [ -z "$APK_SRC" ]; then
+            echo "No APK found to upload."
+            exit 1
+          fi
+          mkdir -p release-assets
+          APK_DST="release-assets/ALL_IN_ONE_GAMES_${TAG}.apk"
+          cp "$APK_SRC" "$APK_DST"
+          gh release upload "$TAG" "$APK_DST" --repo "$REPO" --clobber
       - name: Clean up temporary keystore
         if: always()
         run: rm -f /tmp/ci-release.jks
 
   build-desktop:
-    needs: prepare-web
+    needs: [prepare-web, create-release]
     strategy:
       fail-fast: false
       matrix:
@@ -181,16 +243,9 @@ jobs:
         with:
           name: desktop-launcher-${{ matrix.os }}
           path: src-tauri/target/release/bundle/
-
-  publish-release:
-    needs: [prepare-web, build-android, build-desktop]
-    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - name: Resolve release tag
-        id: version
+      - name: Resolve release tag (Unix)
+        id: version_unix
+        if: (startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch') && runner.os != 'Windows'
         env:
           GITHUB_REF_NAME: ${{ github.ref_name }}
           RUN_NUMBER: ${{ github.run_number }}
@@ -203,59 +258,77 @@ jobs:
           else
             TAG="v1.0.0-ci.${RUN_NUMBER}"
           fi
-          TAG_WITH_V="v${TAG#v}"
-          echo "tag=$TAG_WITH_V" >> "$GITHUB_OUTPUT"
-
-      - name: Download all build artifacts
-        uses: actions/download-artifact@v4
-        with:
-          path: artifacts
-
-      - name: Collect APK and desktop installers
+          echo "tag=v${TAG#v}" >> "$GITHUB_OUTPUT"
+      - name: Publish desktop installers immediately (Unix)
+        if: (startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch') && runner.os != 'Windows'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.version_unix.outputs.tag }}
+          REPO: ${{ github.repository }}
+          RUNNER_OS_NAME: ${{ matrix.os }}
         run: |
           set -euo pipefail
-          mkdir -p release-assets
-          TAG="${{ steps.version.outputs.tag }}"
-
-          APK_SRC=$(find artifacts -type f -name "*.apk" | head -n 1 || true)
-          if [ -n "$APK_SRC" ]; then
-            cp "$APK_SRC" "release-assets/ALL_IN_ONE_GAMES_${TAG}.apk"
+          BUNDLE_DIR="src-tauri/target/release/bundle"
+          if [ ! -d "$BUNDLE_DIR" ]; then
+            echo "No bundle directory found."
+            exit 1
           fi
-
+          mkdir -p release-assets
           while IFS= read -r -d '' f; do
             base=$(basename "$f")
             parent=$(basename "$(dirname "$f")")
-            cp "$f" "release-assets/${TAG}_${parent}_${base}"
-          done < <(find artifacts -type f \( \
+            cp "$f" "release-assets/${TAG}_${RUNNER_OS_NAME}_${parent}_${base}"
+          done < <(find "$BUNDLE_DIR" -type f \( \
             -name "*.exe" -o -name "*.msi" -o \
             -name "*.AppImage" -o -name "*.deb" -o \
             -name "*.dmg" -o -name "*.tar.gz" -o -name "*.zip" \
           \) -print0)
-
-          ls -lh release-assets
-
-      - name: Publish GitHub Release with all assets
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAG: ${{ steps.version.outputs.tag }}
-          REPO: ${{ github.repository }}
-          TARGET_SHA: ${{ github.sha }}
-        run: |
-          set -euo pipefail
           if [ -z "$(ls -A release-assets)" ]; then
-            echo "No release assets found to upload."
+            echo "No desktop installers found to upload."
             exit 1
           fi
-          if ! gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
-            PRERELEASE_FLAG=""
-            if [[ "$TAG" == *"-ci."* ]]; then
-              PRERELEASE_FLAG="--prerelease"
-            fi
-            gh release create "$TAG" \
-              --repo "$REPO" \
-              --target "$TARGET_SHA" \
-              --title "$TAG" \
-              --notes "Automated release $TAG for ALL IN ONE GAMES." \
-              $PRERELEASE_FLAG
-          fi
           gh release upload "$TAG" release-assets/* --repo "$REPO" --clobber
+      - name: Resolve release tag (Windows)
+        id: version_win
+        if: (startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch') && runner.os == 'Windows'
+        shell: pwsh
+        env:
+          GITHUB_REF_NAME: ${{ github.ref_name }}
+          RUN_NUMBER: ${{ github.run_number }}
+          INPUT_TAG: ${{ inputs.release_tag }}
+        run: |
+          if ($env:GITHUB_REF_NAME -like "v*") {
+            $tag = $env:GITHUB_REF_NAME
+          } elseif (-not [string]::IsNullOrWhiteSpace($env:INPUT_TAG)) {
+            $tag = $env:INPUT_TAG
+          } else {
+            $tag = "v1.0.0-ci.$($env:RUN_NUMBER)"
+          }
+          $clean = $tag.TrimStart("v")
+          "tag=v$clean" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+      - name: Publish desktop installers immediately (Windows)
+        if: (startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch') && runner.os == 'Windows'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.version_win.outputs.tag }}
+          REPO: ${{ github.repository }}
+          RUNNER_OS_NAME: ${{ matrix.os }}
+        run: |
+          $ErrorActionPreference = "Stop"
+          $bundleDir = "src-tauri/target/release/bundle"
+          if (-not (Test-Path $bundleDir)) { throw "No bundle directory found." }
+          $outDir = "release-assets"
+          New-Item -ItemType Directory -Force -Path $outDir | Out-Null
+          $exts = @(".exe", ".msi", ".AppImage", ".deb", ".dmg", ".tar.gz", ".zip")
+          $files = Get-ChildItem -Path $bundleDir -Recurse -File | Where-Object {
+            $name = $_.Name
+            $exts | Where-Object { $name.EndsWith($_, [System.StringComparison]::OrdinalIgnoreCase) }
+          }
+          if (-not $files) { throw "No desktop installers found to upload." }
+          foreach ($f in $files) {
+            $parent = Split-Path -Leaf $f.DirectoryName
+            $dest = Join-Path $outDir "$($env:TAG)_$($env:RUNNER_OS_NAME)_$($parent)_$($f.Name)"
+            Copy-Item -Path $f.FullName -Destination $dest -Force
+          }
+          gh release upload $env:TAG (Join-Path $outDir "*") --repo $env:REPO --clobber
