@@ -8,6 +8,8 @@ import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.util.Log
+import android.graphics.Color
+import android.widget.FrameLayout
 import android.webkit.JavascriptInterface
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
@@ -40,28 +42,34 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         WindowCompat.setDecorFitsSystemWindows(window, false)
         super.onCreate(savedInstanceState)
+    
         WindowInsetsControllerCompat(window, window.decorView).apply {
             isAppearanceLightStatusBars = false
             isAppearanceLightNavigationBars = false
         }
-
+    
+        val root = FrameLayout(this).apply {
+            setBackgroundColor(Color.parseColor("#070d1a"))
+        }
+    
         val assetLoader = WebViewAssetLoader.Builder()
             .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
             .build()
-
+    
         webView = WebView(this).apply {
+            setBackgroundColor(Color.parseColor("#070d1a"))
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
             settings.allowFileAccess = true
             settings.cacheMode = WebSettings.LOAD_DEFAULT
             addJavascriptInterface(AndroidUpdaterBridge(), "AndroidUpdater")
-
+    
             webViewClient = object : WebViewClient() {
                 override fun shouldInterceptRequest(
                     view: WebView,
                     request: WebResourceRequest
                 ): WebResourceResponse? = assetLoader.shouldInterceptRequest(request.url)
-
+    
                 override fun onReceivedError(
                     view: WebView?,
                     request: WebResourceRequest?,
@@ -74,31 +82,32 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }
-
-        setContentView(webView)
-
-        webView.doOnAttach { view ->
-            ViewCompat.setOnApplyWindowInsetsListener(view) { v, insets ->
-                val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-                val cutout = insets.getInsets(WindowInsetsCompat.Type.displayCutout())
-                v.updatePadding(
-                    left = maxOf(systemBars.left, cutout.left),
-                    top = maxOf(systemBars.top, cutout.top),
-                    right = maxOf(systemBars.right, cutout.right),
-                    bottom = maxOf(systemBars.bottom, cutout.bottom)
-                )
-                val topPx = maxOf(systemBars.top, cutout.top)
-                val density = resources.displayMetrics.density
-                val topDp = topPx / density
-                webView.evaluateJavascript(
-                    "document.documentElement.style.setProperty('--android-top-inset', '${topDp}px');",
-                    null
-                )
-                insets
-            }
-            ViewCompat.requestApplyInsets(view)
+    
+        root.addView(
+            webView,
+            FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT
+            )
+        )
+        setContentView(root)
+    
+        ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
+            val bars = insets.getInsets(
+                WindowInsetsCompat.Type.statusBars() or
+                    WindowInsetsCompat.Type.navigationBars() or
+                    WindowInsetsCompat.Type.displayCutout()
+            )
+            v.updatePadding(
+                left = bars.left,
+                top = bars.top,
+                right = bars.right,
+                bottom = bars.bottom
+            )
+            insets
         }
-
+        ViewCompat.requestApplyInsets(root)
+    
         webView.loadUrl("https://appassets.androidplatform.net/assets/www/index.html")
     }
 
