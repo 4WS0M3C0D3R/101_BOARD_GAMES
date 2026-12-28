@@ -5,6 +5,11 @@ on:
   push:
     tags: [ 'v*' ]
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Optional tag for manual release upload (e.g. v1.1.7)"
+        required: false
+        type: string
 
 concurrency:
   group: all-in-one-games-ci
@@ -66,9 +71,12 @@ jobs:
         env:
           GITHUB_REF_NAME: ${{ github.ref_name }}
           RUN_NUMBER: ${{ github.run_number }}
+          INPUT_TAG: ${{ inputs.release_tag }}
         run: |
           if [[ "$GITHUB_REF_NAME" == v* ]]; then
             TAG="$GITHUB_REF_NAME"
+          elif [ -n "$INPUT_TAG" ]; then
+            TAG="$INPUT_TAG"
           else
             TAG="v1.0.0-ci.${RUN_NUMBER}"
           fi
@@ -89,18 +97,6 @@ jobs:
         with:
           name: all-in-one-games-apk
           path: android/app/build/outputs/apk/debug/*.apk
-      - name: Publish GitHub Release with APK
-        if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          TAG="${{ steps.version.outputs.tag }}"
-          TAG_WITH_V="v${TAG#v}"
-          APK_SRC=$(ls android/app/build/outputs/apk/debug/*.apk | head -n 1)
-          APK_DST="ALL_IN_ONE_GAMES_${TAG_WITH_V}.apk"
-          cp "$APK_SRC" "$APK_DST"
-          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "$TAG" --generate-notes
-          gh release upload "$TAG" "$APK_DST" --clobber
       - name: Clean up temporary keystore
         if: always()
         run: rm -f /tmp/ci-release.jks
@@ -185,3 +181,68 @@ jobs:
         with:
           name: desktop-launcher-${{ matrix.os }}
           path: src-tauri/target/release/bundle/
+
+  publish-release:
+    needs: [prepare-web, build-android, build-desktop]
+    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Resolve release tag
+        id: version
+        env:
+          GITHUB_REF_NAME: ${{ github.ref_name }}
+          RUN_NUMBER: ${{ github.run_number }}
+          INPUT_TAG: ${{ inputs.release_tag }}
+        run: |
+          if [[ "$GITHUB_REF_NAME" == v* ]]; then
+            TAG="$GITHUB_REF_NAME"
+          elif [ -n "$INPUT_TAG" ]; then
+            TAG="$INPUT_TAG"
+          else
+            TAG="v1.0.0-ci.${RUN_NUMBER}"
+          fi
+          TAG_WITH_V="v${TAG#v}"
+          echo "tag=$TAG_WITH_V" >> "$GITHUB_OUTPUT"
+
+      - name: Download all build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Collect APK and desktop installers
+        run: |
+          set -euo pipefail
+          mkdir -p release-assets
+          TAG="${{ steps.version.outputs.tag }}"
+
+          APK_SRC=$(find artifacts -type f -name "*.apk" | head -n 1 || true)
+          if [ -n "$APK_SRC" ]; then
+            cp "$APK_SRC" "release-assets/ALL_IN_ONE_GAMES_${TAG}.apk"
+          fi
+
+          while IFS= read -r -d '' f; do
+            base=$(basename "$f")
+            parent=$(basename "$(dirname "$f")")
+            cp "$f" "release-assets/${TAG}_${parent}_${base}"
+          done < <(find artifacts -type f \( \
+            -name "*.exe" -o -name "*.msi" -o \
+            -name "*.AppImage" -o -name "*.deb" -o \
+            -name "*.dmg" -o -name "*.tar.gz" -o -name "*.zip" \
+          \) -print0)
+
+          ls -lh release-assets
+
+      - name: Publish GitHub Release with all assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          set -euo pipefail
+          if [ -z "$(ls -A release-assets)" ]; then
+            echo "No release assets found to upload."
+            exit 1
+          fi
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "$TAG" --generate-notes
+          gh release upload "$TAG" release-assets/* --clobber
