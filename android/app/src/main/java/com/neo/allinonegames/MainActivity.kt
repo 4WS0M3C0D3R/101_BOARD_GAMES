@@ -3,13 +3,12 @@ package com.neo.allinonegames
 import android.annotation.SuppressLint
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Color
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.util.Log
-import android.graphics.Color
-import android.widget.FrameLayout
 import android.webkit.JavascriptInterface
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
@@ -17,15 +16,16 @@ import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.FrameLayout
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.FileProvider
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.doOnAttach
-import androidx.core.view.updatePadding
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.core.view.updatePadding
 import androidx.webkit.WebViewAssetLoader
+import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import java.io.FileOutputStream
@@ -42,20 +42,20 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         WindowCompat.setDecorFitsSystemWindows(window, false)
         super.onCreate(savedInstanceState)
-    
+
         WindowInsetsControllerCompat(window, window.decorView).apply {
             isAppearanceLightStatusBars = false
             isAppearanceLightNavigationBars = false
         }
-    
+
         val root = FrameLayout(this).apply {
             setBackgroundColor(Color.parseColor("#070d1a"))
         }
-    
+
         val assetLoader = WebViewAssetLoader.Builder()
             .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
             .build()
-    
+
         webView = WebView(this).apply {
             setBackgroundColor(Color.parseColor("#070d1a"))
             settings.javaScriptEnabled = true
@@ -63,13 +63,13 @@ class MainActivity : AppCompatActivity() {
             settings.allowFileAccess = true
             settings.cacheMode = WebSettings.LOAD_DEFAULT
             addJavascriptInterface(AndroidUpdaterBridge(), "AndroidUpdater")
-    
+
             webViewClient = object : WebViewClient() {
                 override fun shouldInterceptRequest(
                     view: WebView,
                     request: WebResourceRequest
                 ): WebResourceResponse? = assetLoader.shouldInterceptRequest(request.url)
-    
+
                 override fun onReceivedError(
                     view: WebView?,
                     request: WebResourceRequest?,
@@ -82,7 +82,7 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }
-    
+
         root.addView(
             webView,
             FrameLayout.LayoutParams(
@@ -91,7 +91,7 @@ class MainActivity : AppCompatActivity() {
             )
         )
         setContentView(root)
-    
+
         ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
             val bars = insets.getInsets(
                 WindowInsetsCompat.Type.statusBars() or
@@ -107,7 +107,7 @@ class MainActivity : AppCompatActivity() {
             insets
         }
         ViewCompat.requestApplyInsets(root)
-    
+
         webView.loadUrl("https://appassets.androidplatform.net/assets/www/index.html")
     }
 
@@ -163,7 +163,110 @@ class MainActivity : AppCompatActivity() {
         super.onDestroy()
     }
 
+    private fun httpGetJson(urlStr: String): Pair<Int, String> {
+        var conn: HttpURLConnection? = null
+        return try {
+            conn = (URL(urlStr).openConnection() as HttpURLConnection).apply {
+                instanceFollowRedirects = true
+                connectTimeout = 15_000
+                readTimeout = 20_000
+                useCaches = false
+                setRequestProperty("Accept", "application/vnd.github+json")
+                setRequestProperty("User-Agent", "ALL-IN-ONE-GAMES-Updater")
+                connect()
+            }
+            val code = conn.responseCode
+            val stream = if (code in 200..299) conn.inputStream else conn.errorStream
+            val body = stream?.bufferedReader()?.use { it.readText() }.orEmpty()
+            code to body
+        } finally {
+            conn?.disconnect()
+        }
+    }
+
     inner class AndroidUpdaterBridge {
+        @JavascriptInterface
+        fun getInstalledVersionInfo(): String {
+            val info = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                packageManager.getPackageInfo(packageName, PackageManager.PackageInfoFlags.of(0))
+            } else {
+                @Suppress("DEPRECATION")
+                packageManager.getPackageInfo(packageName, 0)
+            }
+            val versionName = info.versionName ?: ""
+            val versionCode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                info.longVersionCode
+            } else {
+                @Suppress("DEPRECATION")
+                info.versionCode.toLong()
+            }
+            return JSONObject()
+                .put("versionName", versionName)
+                .put("versionCode", versionCode)
+                .toString()
+        }
+
+        @JavascriptInterface
+        fun checkForLatestRelease(requestId: String) {
+            updateExecutor.execute {
+                try {
+                    val baseApi = "https://api.github.com/repos/4WS0M3C0D3R/ALL_IN_ONE_GAMES/releases"
+                    val bust = System.currentTimeMillis()
+                    var (code, body) = httpGetJson("$baseApi/latest?t=$bust")
+
+                    val releaseObj = when (code) {
+                        in 200..299 -> JSONObject(body)
+                        404 -> {
+                            val (listCode, listBody) = httpGetJson("$baseApi?per_page=10&t=$bust")
+                            if (listCode !in 200..299) throw IllegalStateException("HTTP $listCode")
+                            val arr = JSONArray(listBody)
+                            var found: JSONObject? = null
+                            for (i in 0 until arr.length()) {
+                                val item = arr.optJSONObject(i) ?: continue
+                                if (!item.optBoolean("draft", false) && !item.optBoolean("prerelease", false)) {
+                                    found = item
+                                    break
+                                }
+                            }
+                            found ?: throw IllegalStateException("No published release found")
+                        }
+                        403 -> throw IllegalStateException("GitHub API rate limit reached")
+                        else -> throw IllegalStateException("HTTP $code")
+                    }
+
+                    val assets = releaseObj.optJSONArray("assets") ?: JSONArray()
+                    var apkUrl = ""
+                    for (i in 0 until assets.length()) {
+                        val asset = assets.optJSONObject(i) ?: continue
+                        val name = asset.optString("name", "")
+                        if (name.endsWith(".apk", ignoreCase = true)) {
+                            apkUrl = asset.optString("browser_download_url", "")
+                            break
+                        }
+                    }
+
+                    emitUpdateEvent(
+                        JSONObject()
+                            .put("state", "release_checked")
+                            .put("requestId", requestId)
+                            .put("ok", true)
+                            .put("tagName", releaseObj.optString("tag_name", ""))
+                            .put("htmlUrl", releaseObj.optString("html_url", ""))
+                            .put("apkUrl", apkUrl)
+                    )
+                } catch (e: Exception) {
+                    Log.e("BoardGames101", "Release check failed", e)
+                    emitUpdateEvent(
+                        JSONObject()
+                            .put("state", "release_checked")
+                            .put("requestId", requestId)
+                            .put("ok", false)
+                            .put("message", e.message ?: "Network error")
+                    )
+                }
+            }
+        }
+
         @JavascriptInterface
         fun downloadAndInstall(url: String, tagName: String) {
             updateExecutor.execute {
@@ -244,26 +347,6 @@ class MainActivity : AppCompatActivity() {
                 } finally {
                     conn?.disconnect()
                 }
-            }
-            @JavascriptInterface
-            fun getInstalledVersionInfo(): String {
-                val info = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                    packageManager.getPackageInfo(packageName, PackageManager.PackageInfoFlags.of(0))
-                } else {
-                    @Suppress("DEPRECATION")
-                    packageManager.getPackageInfo(packageName, 0)
-                }
-                val versionName = info.versionName ?: ""
-                val versionCode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                    info.longVersionCode
-                } else {
-                    @Suppress("DEPRECATION")
-                    info.versionCode.toLong()
-                }
-                return JSONObject()
-                    .put("versionName", versionName)
-                    .put("versionCode", versionCode)
-                    .toString()
             }
         }
     }

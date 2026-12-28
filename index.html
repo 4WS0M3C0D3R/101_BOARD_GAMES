@@ -398,9 +398,10 @@
 
   <script id="fallback-games" type="application/json">[]</script>
   <script>
-    const APP_VERSION = '1.0.1';
+    const APP_VERSION = '1.1.7';
     const REPO_API = 'https://api.github.com/repos/4WS0M3C0D3R/ALL_IN_ONE_GAMES/releases/latest';
     let allGames = [];
+    const pendingReleaseChecks = new Map();
 
     const CATEGORY_META = {
       'Classic & Abstract Strategy': { icon: '♟️', color: '#38bdf8' },
@@ -488,11 +489,50 @@
       return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
     }
 
+    function fetchLatestReleaseNative() {
+      return new Promise((resolve, reject) => {
+        const bridge = window.AndroidUpdater;
+        if (!bridge || typeof bridge.checkForLatestRelease !== 'function') {
+          reject(new Error('Native release checker unavailable'));
+          return;
+        }
+        const requestId = `rel_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+        const timer = setTimeout(() => {
+          pendingReleaseChecks.delete(requestId);
+          reject(new Error('Release check timed out'));
+        }, 18000);
+
+        pendingReleaseChecks.set(requestId, {
+          resolve: (ev) => {
+            clearTimeout(timer);
+            if (!ev.ok) {
+              reject(new Error(ev.message || 'Release check failed'));
+              return;
+            }
+            resolve({
+              tag_name: ev.tagName || '',
+              html_url: ev.htmlUrl || '',
+              assets: ev.apkUrl ? [{ name: 'update.apk', browser_download_url: ev.apkUrl }] : []
+            });
+          }
+        });
+
+        bridge.checkForLatestRelease(requestId);
+      });
+    }
+
     window.__onApkUpdateEvent = (rawJson) => {
       let ev = rawJson;
       if (typeof rawJson === 'string') {
         try { ev = JSON.parse(rawJson); } catch (_) { return; }
       }
+      if (ev.state === 'release_checked' && ev.requestId && pendingReleaseChecks.has(ev.requestId)) {
+        const entry = pendingReleaseChecks.get(ev.requestId);
+        pendingReleaseChecks.delete(ev.requestId);
+        entry.resolve(ev);
+        return;
+      }
+
       const banner = document.getElementById('updateBanner');
       const msg = document.getElementById('updateMsg');
       const wrap = document.getElementById('updateProgressWrap');
@@ -596,7 +636,8 @@
       } catch (_) {}
 
       try {
-        const rel = await fetchLatestRelease();
+        const hasNativeChecker = typeof window.AndroidUpdater?.checkForLatestRelease === 'function';
+        const rel = hasNativeChecker ? await fetchLatestReleaseNative() : await fetchLatestRelease();
         const latestTag = String(rel.tag_name || '').trim();
         const installed = getInstalledAndroidVersion();
 
