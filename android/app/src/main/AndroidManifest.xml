@@ -25,6 +25,7 @@
         <activity
             android:name="com.neo.allinonegames.MainActivity"
             android:exported="true"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|uiMode"
             tools:node="merge">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

@@ -41,7 +41,7 @@
 
     header {
       position: sticky;
-      top: 0;
+      top: calc(var(--android-top-inset, 0px) + 4px);
       z-index: 40;
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
@@ -442,18 +442,33 @@
       return (CATEGORY_META[game.category] && CATEGORY_META[game.category].color) || '#38bdf8';
     }
 
-    function normalizeVer(v) {
-      return String(v || '').trim().replace(/^v/i, '').split('-')[0];
+    function parseVerParts(v) {
+      const cleaned = String(v || '').trim().replace(/^v/i, '').split('-')[0];
+      const match = cleaned.match(/\d+(?:\.\d+)*/);
+      if (!match) return null;
+      return match[0].split('.').map(n => Number.parseInt(n, 10) || 0);
     }
 
     function isNewerVersion(latest, current) {
-      const a = normalizeVer(latest).split('.').map(Number);
-      const b = normalizeVer(current).split('.').map(Number);
+      const a = parseVerParts(latest);
+      const b = parseVerParts(current);
+      if (!a || !b) return false; // Never prompt on unparseable/non-version tags
       for (let i = 0; i < Math.max(a.length, b.length); i++) {
         const diff = (a[i] || 0) - (b[i] || 0);
         if (diff !== 0) return diff > 0;
       }
       return false;
+    }
+
+    function getCurrentAppVersion() {
+      try {
+        if (typeof window.AndroidUpdater?.getInstalledVersionInfo === 'function') {
+          const raw = window.AndroidUpdater.getInstalledVersionInfo();
+          const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
+          if (parsed?.versionName) return String(parsed.versionName);
+        }
+      } catch (_) {}
+      return APP_VERSION;
     }
 
     function formatSpeed(bytesPerSec) {
@@ -557,7 +572,8 @@
       try {
         const rel = await fetchLatestRelease();
         const latestTag = rel.tag_name || '';
-        if (isNewerVersion(latestTag, APP_VERSION)) {
+        const currentVersion = getCurrentAppVersion();
+        if (isNewerVersion(latestTag, currentVersion)) {
           const apkAsset = (rel.assets || []).find(a => /\.apk$/i.test(a.name));
           banner.style.display = 'flex';
           action.style.display = 'inline-block';
@@ -578,7 +594,7 @@
           }
         } else if (!silent) {
           banner.style.display = 'flex';
-          msg.textContent = `Up to date (v${APP_VERSION}).`;
+          msg.textContent = `Up to date (v${currentVersion}).`;
           action.style.display = 'none';
         }
       } catch (err) {

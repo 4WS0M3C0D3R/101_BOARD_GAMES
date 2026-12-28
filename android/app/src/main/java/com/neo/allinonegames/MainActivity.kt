@@ -2,6 +2,7 @@ package com.neo.allinonegames
 
 import android.annotation.SuppressLint
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -21,6 +22,7 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.doOnAttach
 import androidx.core.view.updatePadding
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.webkit.WebViewAssetLoader
 import org.json.JSONObject
 import java.io.File
@@ -38,6 +40,10 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         WindowCompat.setDecorFitsSystemWindows(window, false)
         super.onCreate(savedInstanceState)
+        WindowInsetsControllerCompat(window, window.decorView).apply {
+            isAppearanceLightStatusBars = false
+            isAppearanceLightNavigationBars = false
+        }
 
         val assetLoader = WebViewAssetLoader.Builder()
             .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
@@ -80,6 +86,13 @@ class MainActivity : AppCompatActivity() {
                     top = maxOf(systemBars.top, cutout.top),
                     right = maxOf(systemBars.right, cutout.right),
                     bottom = maxOf(systemBars.bottom, cutout.bottom)
+                )
+                val topPx = maxOf(systemBars.top, cutout.top)
+                val density = resources.displayMetrics.density
+                val topDp = topPx / density
+                webView.evaluateJavascript(
+                    "document.documentElement.style.setProperty('--android-top-inset', '${topDp}px');",
+                    null
                 )
                 insets
             }
@@ -222,6 +235,26 @@ class MainActivity : AppCompatActivity() {
                 } finally {
                     conn?.disconnect()
                 }
+            }
+            @JavascriptInterface
+            fun getInstalledVersionInfo(): String {
+                val info = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    packageManager.getPackageInfo(packageName, PackageManager.PackageInfoFlags.of(0))
+                } else {
+                    @Suppress("DEPRECATION")
+                    packageManager.getPackageInfo(packageName, 0)
+                }
+                val versionName = info.versionName ?: ""
+                val versionCode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                    info.longVersionCode
+                } else {
+                    @Suppress("DEPRECATION")
+                    info.versionCode.toLong()
+                }
+                return JSONObject()
+                    .put("versionName", versionName)
+                    .put("versionCode", versionCode)
+                    .toString()
             }
         }
     }
