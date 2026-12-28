@@ -350,7 +350,15 @@
     </div>
 
     <div id="updateBanner">
-      <span id="updateMsg">Checking for updates...</span>
+      <div style="flex:1;min-width:220px;display:flex;flex-direction:column;gap:0.4rem;">
+        <span id="updateMsg">Checking for updates...</span>
+        <div id="updateProgressWrap" style="display:none;gap:0.5rem;align-items:center;">
+          <div style="flex:1;height:8px;border-radius:999px;background:rgba(148,163,184,0.2);overflow:hidden;">
+            <div id="updateProgressBar" style="width:0%;height:100%;background:var(--accent);transition:width 0.15s ease;"></div>
+          </div>
+          <span id="updateProgressMeta" class="pill" style="white-space:nowrap;">0% · 0 KB/s</span>
+        </div>
+      </div>
       <a id="updateAction" href="#" target="_blank" rel="noopener">Download</a>
     </div>
 
@@ -448,6 +456,54 @@
       return false;
     }
 
+    function formatSpeed(bytesPerSec) {
+      if (!bytesPerSec || bytesPerSec <= 0) return '0 KB/s';
+      if (bytesPerSec >= 1024 * 1024) return `${(bytesPerSec / (1024 * 1024)).toFixed(2)} MB/s`;
+      return `${Math.round(bytesPerSec / 1024)} KB/s`;
+    }
+
+    function formatSize(bytes) {
+      if (!bytes || bytes <= 0) return '';
+      return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+    }
+
+    window.__onApkUpdateEvent = (rawJson) => {
+      let ev = rawJson;
+      if (typeof rawJson === 'string') {
+        try { ev = JSON.parse(rawJson); } catch (_) { return; }
+      }
+      const banner = document.getElementById('updateBanner');
+      const msg = document.getElementById('updateMsg');
+      const wrap = document.getElementById('updateProgressWrap');
+      const bar = document.getElementById('updateProgressBar');
+      const meta = document.getElementById('updateProgressMeta');
+      const action = document.getElementById('updateAction');
+      if (banner) banner.style.display = 'flex';
+
+      if (ev.state === 'downloading') {
+        wrap.style.display = 'flex';
+        action.style.display = 'none';
+        const pct = ev.percent >= 0 ? ev.percent : 0;
+        bar.style.width = `${pct}%`;
+        const sizePart = ev.total > 0 ? `${formatSize(ev.downloaded)} / ${formatSize(ev.total)}` : formatSize(ev.downloaded);
+        meta.textContent = `${ev.percent >= 0 ? pct + '%' : '…'} · ${formatSpeed(ev.speedBps)}${sizePart ? ' · ' + sizePart : ''}`;
+        msg.textContent = 'Downloading update inside app...';
+      } else if (ev.state === 'downloaded' || ev.state === 'installing') {
+        wrap.style.display = 'flex';
+        bar.style.width = '100%';
+        meta.textContent = `100% · ${formatSpeed(ev.speedBps)}`;
+        msg.textContent = ev.message || 'Download complete. Opening installer...';
+      } else if (ev.state === 'permission') {
+        action.style.display = 'inline-block';
+        action.textContent = 'Retry Install';
+        msg.textContent = ev.message;
+      } else if (ev.state === 'error') {
+        action.style.display = 'inline-block';
+        action.textContent = 'Retry';
+        msg.textContent = `Update failed: ${ev.message}`;
+      }
+    };
+
     async function fetchLatestRelease() {
       const headers = { Accept: 'application/vnd.github+json' };
       const latestRes = await fetch(REPO_API, { headers });
@@ -506,8 +562,20 @@
           banner.style.display = 'flex';
           action.style.display = 'inline-block';
           msg.textContent = `Update available: ${latestTag}`;
-          action.textContent = apkAsset ? 'Download APK' : 'Open Release';
-          action.href = apkAsset?.browser_download_url || rel.html_url;
+          if (apkAsset && window.AndroidUpdater?.downloadAndInstall) {
+            action.textContent = 'Update Now';
+            action.removeAttribute('href');
+            action.onclick = (e) => {
+              e.preventDefault();
+              action.style.display = 'none';
+              document.getElementById('updateProgressWrap').style.display = 'flex';
+              msg.textContent = `Downloading ${latestTag}...`;
+              window.AndroidUpdater.downloadAndInstall(apkAsset.browser_download_url, latestTag);
+            };
+          } else {
+            action.textContent = apkAsset ? 'Download APK' : 'Open Release';
+            action.href = apkAsset?.browser_download_url || rel.html_url;
+          }
         } else if (!silent) {
           banner.style.display = 'flex';
           msg.textContent = `Up to date (v${APP_VERSION}).`;

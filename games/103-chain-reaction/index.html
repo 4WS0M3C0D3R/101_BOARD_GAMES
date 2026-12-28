@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Chain Reaction — 103 Board Games</title>
   <style>
     :root { --bg:#0f172a; --panel:#1e293b; --border:#334155; --text:#f1f5f9; --muted:#94a3b8; --accent:#38bdf8; --anim-ms:260ms; }
@@ -24,6 +24,20 @@
     .p2 { border-color:#22c55e; } .p2 .orb { background:#22c55e; }
     .p3 { border-color:#facc15; } .p3 .orb { background:#facc15; }
     .counts { width:100%; max-width:540px; display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between; font-size:0.82rem; color:var(--muted); }
+  
+    /* Top status-bar / cutout guard */
+    html, body {
+      padding-top: constant(safe-area-inset-top);
+      padding-top: env(safe-area-inset-top, 0px);
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      padding-top: calc(12px + constant(safe-area-inset-top));
+      padding-top: calc(12px + env(safe-area-inset-top, 0px));
+    }
+
   </style>
 </head>
 <body data-game-id="103-chain-reaction">

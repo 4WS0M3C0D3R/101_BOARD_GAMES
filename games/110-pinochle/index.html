@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Pinochle</title>
   <style>
     :root {
@@ -163,6 +163,34 @@
       font-size: 0.82rem;
       line-height: 1.45;
     }
+  
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      padding-top: calc(12px + constant(safe-area-inset-top));
+      padding-top: calc(12px + env(safe-area-inset-top, 0px));
+      padding-left: calc(16px + env(safe-area-inset-left, 0px));
+      padding-right: calc(16px + env(safe-area-inset-right, 0px));
+    }
+    main {
+      padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+    }
+
+  
+    /* Top status-bar / cutout guard */
+    html, body {
+      padding-top: constant(safe-area-inset-top);
+      padding-top: env(safe-area-inset-top, 0px);
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      padding-top: calc(12px + constant(safe-area-inset-top));
+      padding-top: calc(12px + env(safe-area-inset-top, 0px));
+    }
+
   </style>
 </head>
 <body>

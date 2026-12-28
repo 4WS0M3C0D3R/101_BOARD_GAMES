@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Memory / Concentration — ALL IN ONE GAMES</title>
   <style>
     :root { --bg:#0f172a; --panel:#1e293b; --border:#334155; --text:#f1f5f9; --muted:#94a3b8; --accent:#38bdf8; --anim-ms:260ms; }
@@ -32,6 +32,34 @@
     .peg-lbl { font-size:0.75rem; color:var(--muted); margin-top:auto; }
     .disk { width:82%; height:24px; border-radius:6px; background:var(--accent); color:#0f172a; display:flex; align-items:center; justify-content:center; font-weight:800; }
     .disk.d2 { width:64%; background:#f59e0b; } .disk.d1 { width:46%; background:#22c55e; }
+  
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      padding-top: calc(12px + constant(safe-area-inset-top));
+      padding-top: calc(12px + env(safe-area-inset-top, 0px));
+      padding-left: calc(16px + env(safe-area-inset-left, 0px));
+      padding-right: calc(16px + env(safe-area-inset-right, 0px));
+    }
+    main {
+      padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+    }
+
+  
+    /* Top status-bar / cutout guard */
+    html, body {
+      padding-top: constant(safe-area-inset-top);
+      padding-top: env(safe-area-inset-top, 0px);
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      padding-top: calc(12px + constant(safe-area-inset-top));
+      padding-top: calc(12px + env(safe-area-inset-top, 0px));
+    }
+
   </style>
 </head>
 <body data-game-id="049-memory-concentration">

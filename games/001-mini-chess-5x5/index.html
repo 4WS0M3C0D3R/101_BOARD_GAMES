@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Mini-Chess (5x5) — ALL IN ONE GAMES</title>
   <style>
     :root {
@@ -86,6 +86,20 @@
       border: 2px solid var(--accent);
     }
     .sq.cap { box-shadow: inset 0 0 0 3px #ef4444; background: var(--capture); }
+  
+    /* Top status-bar / cutout guard */
+    html, body {
+      padding-top: constant(safe-area-inset-top);
+      padding-top: env(safe-area-inset-top, 0px);
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      padding-top: calc(12px + constant(safe-area-inset-top));
+      padding-top: calc(12px + env(safe-area-inset-top, 0px));
+    }
+
   </style>
 </head>
 <body data-game-id="001-mini-chess-5x5">

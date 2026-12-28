@@ -91,9 +91,11 @@ android {
     }
 
     applicationVariants.all {
-        outputs.all {
-          val outputImpl = this as com.android.build.gradle.internal.api.BaseVariantOutputImpl
-          outputImpl.outputFileName = "ALL_IN_ONE_GAMES_v${versionName}.apk"
+        if (buildType.name == "release") {
+            outputs.all {
+                val outputImpl = this as com.android.build.gradle.internal.api.BaseVariantOutputImpl
+                outputImpl.outputFileName = "ALL_IN_ONE_GAMES_v${versionName}.apk"
+            }
         }
     }
 }
