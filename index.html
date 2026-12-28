@@ -41,7 +41,7 @@
 
     header {
       position: sticky;
-      top: calc(var(--android-top-inset, 0px) + 4px);
+      top: 0;
       z-index: 40;
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
@@ -443,32 +443,38 @@
     }
 
     function parseVerParts(v) {
-      const cleaned = String(v || '').trim().replace(/^v/i, '').split('-')[0];
-      const match = cleaned.match(/\d+(?:\.\d+)*/);
+      const cleaned = String(v ?? '').trim().replace(/^v/i, '');
+      const match = cleaned.match(/^(\d+(?:\.\d+){0,3})/);
       if (!match) return null;
-      return match[0].split('.').map(n => Number.parseInt(n, 10) || 0);
+      return match[1].split('.').map(n => Number.parseInt(n, 10));
     }
 
-    function isNewerVersion(latest, current) {
-      const a = parseVerParts(latest);
-      const b = parseVerParts(current);
-      if (!a || !b) return false; // Never prompt on unparseable/non-version tags
-      for (let i = 0; i < Math.max(a.length, b.length); i++) {
-        const diff = (a[i] || 0) - (b[i] || 0);
-        if (diff !== 0) return diff > 0;
+    function compareVersions(aVer, bVer) {
+      const a = parseVerParts(aVer);
+      const b = parseVerParts(bVer);
+      if (!a || !b) return 0;
+      const len = Math.max(a.length, b.length);
+      for (let i = 0; i < len; i++) {
+        const av = a[i] ?? 0;
+        const bv = b[i] ?? 0;
+        if (av > bv) return 1;
+        if (av < bv) return -1;
       }
-      return false;
+      return 0;
     }
 
-    function getCurrentAppVersion() {
+    function getInstalledAndroidVersion() {
       try {
-        if (typeof window.AndroidUpdater?.getInstalledVersionInfo === 'function') {
-          const raw = window.AndroidUpdater.getInstalledVersionInfo();
-          const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
-          if (parsed?.versionName) return String(parsed.versionName);
+        const bridge = window.AndroidUpdater;
+        if (bridge && typeof bridge.getInstalledVersionInfo === 'function') {
+          const raw = bridge.getInstalledVersionInfo();
+          const info = typeof raw === 'string' ? JSON.parse(raw) : raw;
+          if (info && typeof info.versionName === 'string' && info.versionName.trim()) {
+            return { versionName: info.versionName.trim(), fromNative: true };
+          }
         }
       } catch (_) {}
-      return APP_VERSION;
+      return { versionName: APP_VERSION, fromNative: false };
     }
 
     function formatSpeed(bytesPerSec) {
@@ -520,15 +526,21 @@
     };
 
     async function fetchLatestRelease() {
-      const headers = { Accept: 'application/vnd.github+json' };
-      const latestRes = await fetch(REPO_API, { headers });
+      const headers = {
+        Accept: 'application/vnd.github+json',
+        'Cache-Control': 'no-cache'
+      };
+      const bust = `t=${Date.now()}`;
+      const latestRes = await fetch(`${REPO_API}?${bust}`, { headers, cache: 'no-store' });
       if (latestRes.ok) return latestRes.json();
       if (latestRes.status === 404) {
         const listUrl = REPO_API.replace(/\/latest$/, '');
-        const listRes = await fetch(`${listUrl}?per_page=10`, { headers });
+        const listRes = await fetch(`${listUrl}?per_page=10&${bust}`, { headers, cache: 'no-store' });
         if (!listRes.ok) throw new Error(`HTTP ${listRes.status}`);
         const releases = await listRes.json();
-        const published = Array.isArray(releases) ? releases.find(r => r && !r.draft) : null;
+        const published = Array.isArray(releases)
+          ? releases.find(r => r && !r.draft && !r.prerelease)
+          : null;
         if (!published) throw new Error('No published release found');
         return published;
       }
@@ -571,13 +583,23 @@
 
       try {
         const rel = await fetchLatestRelease();
-        const latestTag = rel.tag_name || '';
-        const currentVersion = getCurrentAppVersion();
-        if (isNewerVersion(latestTag, currentVersion)) {
+        const latestTag = String(rel.tag_name || '').trim();
+        const installed = getInstalledAndroidVersion();
+
+        if (!installed.fromNative && window.AndroidUpdater) {
+          if (!silent) {
+            banner.style.display = 'flex';
+            msg.textContent = `Version check unavailable (tag ${latestTag || 'unknown'}).`;
+            action.style.display = 'none';
+          }
+          return;
+        }
+
+        if (compareVersions(latestTag, installed.versionName) > 0) {
           const apkAsset = (rel.assets || []).find(a => /\.apk$/i.test(a.name));
           banner.style.display = 'flex';
           action.style.display = 'inline-block';
-          msg.textContent = `Update available: ${latestTag}`;
+          msg.textContent = `Update available: ${latestTag} (installed ${installed.versionName})`;
           if (apkAsset && window.AndroidUpdater?.downloadAndInstall) {
             action.textContent = 'Update Now';
             action.removeAttribute('href');
@@ -594,7 +616,7 @@
           }
         } else if (!silent) {
           banner.style.display = 'flex';
-          msg.textContent = `Up to date (v${currentVersion}).`;
+          msg.textContent = `Up to date (v${installed.versionName}).`;
           action.style.display = 'none';
         }
       } catch (err) {
