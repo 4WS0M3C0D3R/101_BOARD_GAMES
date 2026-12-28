@@ -526,26 +526,40 @@
     };
 
     async function fetchLatestRelease() {
-      const headers = {
-        Accept: 'application/vnd.github+json',
-        'Cache-Control': 'no-cache'
-      };
+      const headers = { Accept: 'application/vnd.github+json' };
       const bust = `t=${Date.now()}`;
-      const latestRes = await fetch(`${REPO_API}?${bust}`, { headers, cache: 'no-store' });
-      if (latestRes.ok) return latestRes.json();
-      if (latestRes.status === 404) {
-        const listUrl = REPO_API.replace(/\/latest$/, '');
-        const listRes = await fetch(`${listUrl}?per_page=10&${bust}`, { headers, cache: 'no-store' });
-        if (!listRes.ok) throw new Error(`HTTP ${listRes.status}`);
-        const releases = await listRes.json();
-        const published = Array.isArray(releases)
-          ? releases.find(r => r && !r.draft && !r.prerelease)
-          : null;
-        if (!published) throw new Error('No published release found');
-        return published;
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 12000);
+
+      try {
+        const latestRes = await fetch(`${REPO_API}?${bust}`, {
+          headers,
+          cache: 'no-store',
+          signal: controller.signal
+        });
+        if (latestRes.ok) return latestRes.json();
+
+        if (latestRes.status === 404) {
+          const listUrl = REPO_API.replace(/\/latest$/, '');
+          const listRes = await fetch(`${listUrl}?per_page=10&${bust}`, {
+            headers,
+            cache: 'no-store',
+            signal: controller.signal
+          });
+          if (!listRes.ok) throw new Error(`HTTP ${listRes.status}`);
+          const releases = await listRes.json();
+          const published = Array.isArray(releases)
+            ? releases.find(r => r && !r.draft && !r.prerelease)
+            : null;
+          if (!published) throw new Error('No published release found');
+          return published;
+        }
+
+        if (latestRes.status === 403) throw new Error('GitHub API rate limit reached');
+        throw new Error(`HTTP ${latestRes.status}`);
+      } finally {
+        clearTimeout(timer);
       }
-      if (latestRes.status === 403) throw new Error('GitHub API rate limit reached');
-      throw new Error(`HTTP ${latestRes.status}`);
     }
 
     async function checkForAppUpdates(silent = false) {
